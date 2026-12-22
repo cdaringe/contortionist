@@ -1,0 +1,107 @@
+specification {
+  element rust
+  element asset
+  relationship calls
+}
+
+model {
+  cli = rust 'CLI' {
+    metadata {
+      path 'src/main.rs'
+      functions 'main'
+      allows 'filesystem console'
+      reviewed '25c3c00d96bba9619cd322ca8ca47b80293ea7348cfaa2c8ca4222fd1808a507'
+    }
+  }
+  model = rust 'LikeC4 frontend and model' {
+    metadata {
+      path 'src/model.rs'
+      functions 'parse'
+      reviewed '814031309f3040c6f870eb18fac5401bafc9acb0bb4fe30368539b416e28b38c'
+    }
+  }
+  generate = rust 'Boundary generator' {
+    metadata {
+      path 'src/generate.rs'
+      functions 'source write_missing'
+      allows 'filesystem'
+      reviewed 'b58124478076868f41e3cbba638eb329fcfe742eeddca4ce8eb6a221694dfe49'
+    }
+  }
+  observe = rust 'Source analyzers' {
+    metadata {
+      path 'src/observe.rs'
+      functions 'scan visit_path visit_signature visit_use_path'
+      reviewed 'e084a2f128ba8fff80d165a99457fa06e858c75e8304e112f509e0a500eeafd5'
+    }
+  }
+  verify = rust 'Inventory and conformance' {
+    metadata {
+      path 'src/verify.rs'
+      functions 'inventory check'
+      allows 'filesystem'
+      reviewed '56e8917ee06577a69e4cad93be20a724f18a9489fcb8b516361e94d2db1d0861'
+    }
+  }
+  diagram = rust 'LikeC4 renderer' {
+    metadata {
+      path 'src/diagram.rs'
+      functions 'label render'
+      reviewed 'e17fadef04990caf5cd1f7344547f7161461c8e5e3338954694cc3c60ab57c24'
+    }
+  }
+  tests = rust 'CLI mutation tests' {
+    metadata {
+      path 'tests/conformance.rs'
+      functions 'run boundaries remote_is_not_a_local_call reviewed_code_is_not_proof'
+      allows 'filesystem process'
+      reviewed 'e1e47b9bfc7277245e7588e8d35ab488219685b140a121a16ea96be523fa6c84'
+    }
+  }
+  manifest = asset 'Cargo.toml' {
+    metadata {
+      path 'Cargo.toml'
+      reviewed '180ffb19a6321a2c37eeb06cde4b762dd0f3e0097e32cfb4c538ee5015ded4b9'
+    }
+  }
+  lockfile = asset 'Cargo.lock' {
+    metadata {
+      path 'Cargo.lock'
+      reviewed '13026989ac4ec581fe02a46f51de60982433bca6300849f97e805cd18dcd4e8e'
+    }
+  }
+  guide = asset 'Usage guide' {
+    metadata {
+      path 'README.md'
+      reviewed 'eca036f9fcf8d81611800dd18a56e24f4faac53454b0ba8b5bcd943dfa0b2b00'
+    }
+  }
+  requirements = asset 'Requirements' {
+    metadata {
+      path 'REQUIREMENTS.md'
+      reviewed '431cd0d42c162be117f147327bdfa3d9e119577c2b7d3af85d1a276284171943'
+    }
+  }
+
+  cli -[calls]-> model 'parse'
+  cli -[calls]-> generate 'write missing sources'
+  cli -[calls]-> verify 'check'
+  cli -[calls]-> diagram 'render views'
+  diagram -[calls]-> model 'desired graph'
+  diagram -[calls]-> verify 'observations'
+  generate -[calls]-> model 'contracts'
+  verify -[calls]-> model 'policy'
+  verify -[calls]-> generate 'canonical source'
+  verify -[calls]-> observe 'implementation facts'
+}
+
+views {
+  view compiler {
+    title 'Architecture compiler'
+    include cli, model, generate, observe, verify, diagram
+  }
+  view repository {
+    title 'Entire repository'
+    include *
+  }
+}

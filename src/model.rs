@@ -1,0 +1,195 @@
+use anyhow::{Context, Result, bail, ensure};
+use likec4_syntax::ast::{AstNode, ElementProperty, Root};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub type Edges = BTreeSet<(String, String)>;
+#[derive(Default)]
+pub struct Model {
+    pub nodes: BTreeMap<String, Node>,
+    pub calls: Edges,
+    pub remote: Edges,
+}
+pub struct Node {
+    pub lang: String,
+    pub path: String,
+    pub reviewed: Option<String>,
+    pub allows: BTreeSet<String>,
+    pub functions: BTreeSet<String>,
+}
+
+pub fn parse(text: &str) -> Result<Model> {
+    let parsed = likec4_syntax::parse(text);
+    ensure!(parsed.ok(), "LikeC4: {:?}", parsed.errors());
+    let root = Root::cast(parsed.syntax()).context("missing LikeC4 root")?;
+    ensure!(
+        root.models().count() == 1
+            && root.specifications().count() == 1
+            && root.imports().count() == 0
+            && root.deployments().count() == 0,
+        "expected a single local specification and model"
+    );
+    let spec = root.specifications().next().unwrap();
+    let kinds: BTreeSet<_> = spec.element_kinds().filter_map(|k| k.name()).collect();
+    let rels: BTreeSet<_> = spec.relationship_kinds().filter_map(|k| k.name()).collect();
+    let body = root.models().next().unwrap();
+    ensure!(
+        body.extend_elements().count() + body.extend_relations().count() == 0,
+        "extensions unsupported"
+    );
+    let mut model = Model::default();
+    let mut paths = BTreeSet::new();
+    for el in body.elements() {
+        let id = el.name().context("missing component id")?;
+        ensure!(
+            id.starts_with(|c: char| c.is_ascii_alphabetic())
+                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
+            "invalid id {id}"
+        );
+        let lang = el.kind_token().context("missing kind")?.to_string();
+        ensure!(kinds.contains(&lang), "undeclared kind {lang}");
+        let ext = match lang.as_str() {
+            "rust" => "rs",
+            "java" => "java",
+            "javascript" => "js",
+            "typescript" => "ts",
+            "bend" => "bend",
+            "asset" => "",
+            _ => bail!("unsupported kind {lang}"),
+        };
+        let mut meta = BTreeMap::new();
+        if let Some(b) = el.body() {
+            ensure!(
+                b.statements().count() == 0,
+                "nested models unsupported: {id}"
+            );
+            for p in b.properties() {
+                if let ElementProperty::MetadataProperty(m) = p {
+                    for attr in m.body().context("missing metadata")?.attributes() {
+                        let key = attr.key_token().context("missing key")?.to_string();
+                        let value = attr
+                            .value_token()
+                            .context("expected scalar metadata")?
+                            .to_string();
+                        ensure!(
+                            meta.insert(key.clone(), value.trim_matches(['\'', '"']).to_owned())
+                                .is_none(),
+                            "duplicate {key}"
+                        );
+                    }
+                }
+            }
+        }
+        let reviewed = meta.remove("reviewed");
+        let path = meta.remove("path").unwrap_or_else(|| format!("{id}.{ext}"));
+        let allows = meta
+            .remove("allows")
+            .unwrap_or_default()
+            .split_whitespace()
+            .map(String::from)
+            .collect::<BTreeSet<_>>();
+        let functions = meta
+            .remove("functions")
+            .unwrap_or_default()
+            .split_whitespace()
+            .map(String::from)
+            .collect::<BTreeSet<_>>();
+        ensure!(
+            functions.is_empty() || (lang == "rust" && reviewed.is_some()),
+            "functions applies only to reviewed Rust"
+        );
+        ensure!(
+            allows
+                .iter()
+                .all(|a| matches!(a.as_str(), "console" | "network" | "filesystem" | "process")),
+            "unknown capability on {id}"
+        );
+        ensure!(meta.is_empty(), "unknown metadata on {id}: {meta:?}");
+        ensure!(
+            path.split('/')
+                .all(|s| !matches!(s, "" | "." | ".." | ".git") && !s.contains(['\\', ':']))
+                && path != "architecture.c4"
+                && paths.insert(path.to_lowercase()),
+            "invalid or duplicate path {path}"
+        );
+        if let Some(hash) = &reviewed {
+            ensure!(
+                hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
+                "invalid reviewed SHA-256 for {id}"
+            );
+        } else {
+            ensure!(
+                lang != "asset" && path == format!("{id}.{ext}") && allows.is_empty(),
+                "{id}: custom paths, assets and capabilities require reviewed bytes"
+            );
+        }
+        ensure!(
+            model
+                .nodes
+                .insert(
+                    id.clone(),
+                    Node {
+                        lang,
+                        path,
+                        reviewed,
+                        allows,
+                        functions
+                    }
+                )
+                .is_none(),
+            "duplicate id {id}"
+        );
+    }
+    ensure!(!model.nodes.is_empty(), "empty model");
+    for r in body.relations() {
+        let a = r.source().context("missing source")?.text();
+        let b = r.target().context("missing target")?.text();
+        let kind = r
+            .kind_ref()
+            .context("use -[calls]-> or -[remote]->")?
+            .to_string();
+        ensure!(
+            rels.contains(&kind) && !r.is_bidirectional(),
+            "undeclared or unsupported relationship {kind}"
+        );
+        let from = model.nodes.get(&a).context("unknown source")?;
+        let to = model.nodes.get(&b).context("unknown target")?;
+        let edges = match kind.as_str() {
+            "calls" => {
+                ensure!(
+                    from.lang == to.lang && from.lang != "asset",
+                    "{a} -> {b}: use remote for service boundaries"
+                );
+                ensure!(
+                    from.reviewed.is_some() || to.reviewed.is_none(),
+                    "generated code cannot assume custom API for {b}"
+                );
+                &mut model.calls
+            }
+            "remote" => &mut model.remote,
+            _ => bail!("unknown relationship {kind}"),
+        };
+        ensure!(a != b && edges.insert((a, b)), "self or duplicate edge");
+    }
+    // A cycle in the generated pipeline would recurse forever.
+    let mut pending: BTreeSet<_> = model
+        .nodes
+        .iter()
+        .filter(|(_, n)| n.reviewed.is_none())
+        .map(|(id, _)| id)
+        .collect();
+    while !pending.is_empty() {
+        let blocked: BTreeSet<_> = model
+            .calls
+            .iter()
+            .filter(|(_, b)| pending.contains(b))
+            .map(|(a, _)| a)
+            .collect();
+        let before = pending.len();
+        pending.retain(|id| blocked.contains(id));
+        ensure!(
+            pending.len() < before,
+            "cyclic generated pipeline: {pending:?}"
+        );
+    }
+    Ok(model)
+}
