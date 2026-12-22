@@ -22,13 +22,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Test examples and build the interactive site
+      - run: cargo test --locked --target-dir "$RUNNER_TEMP/target"
+      - run: cargo run --locked --target-dir "$RUNNER_TEMP/target" -- check .
+      - name: Build the interactive site
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
-        run: |
-          cargo test --locked
-          cargo run --locked -- check .
-          node site/build.mjs "$RUNNER_TEMP/site"
+        run: node site/build.mts "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/site

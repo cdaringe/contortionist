@@ -8,11 +8,11 @@ One local `architecture.c4` drives generation, source checks, and LikeC4 views. 
 
 [GitHub Pages](.github/workflows/pages.yml) builds and deploys the site on pushes to `main`. Set the repository's **Settings → Pages → Source** to **GitHub Actions**.
 
-Build from the repository root with Rust 1.90+, Node.js 22.12+ and npm. Serve the **generated directory**, not `docs/`:
+Build from the repository root with Rust 1.90+, Node.js 24+ and npm. Serve the **generated directory**, not `docs/`:
 
 ```sh
 site=$(mktemp -d)
-node site/build.mjs "$site"
+node site/build.mts "$site"
 python3 -m http.server 8175 --bind 127.0.0.1 --directory "$site"
 ```
 

@@ -87,7 +87,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed 'ee49bdc57d273ce8eae7b7d45e4a02168ea4b4f06d7c52bf0408dfe26f8f7022'
+      reviewed '19b2fb72065d6be4751420c92267a2779b2b5efe3997d9794b85628bdf1b0aad'
     }
   }
   intraRust = asset 'Intra-system Rust example' {
@@ -180,13 +180,13 @@ model {
   pages = asset 'GitHub Pages deployment' {
     metadata {
       path '.github/workflows/pages.yml'
-      reviewed '30887ce96db3d7866bc4fa618a191e5c6fd9a0032e783338b59cb5fa0ee1b9b4'
+      reviewed 'ea2398b706df0f1478125a9132b09acc958b19d0d55482291daa54d6ee4da57b'
     }
   }
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
-      path 'site/build.mjs'
-      reviewed 'a2cf96cca5690e609792d9e5c86499153cbe723a375304aadb00811eaf3bdde3'
+      path 'site/build.mts'
+      reviewed '9d66f03999fc220d5e4ffea27d22a3d3b9872e829ce46809f139e9656eb00034'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {

@@ -17,9 +17,11 @@ const arch = join(target, 'debug', 'arch');
 const likec4 = join(work, 'node_modules', 'likec4', 'bin', 'likec4.mjs');
 const modules = ['Checkout', 'Basket', 'Pricing'];
 const guide = readFileSync(join(docs, 'guide.html'), 'utf8');
-const spec = guide.match(/<code id="spec">([\s\S]*?)<\/code>/)[1].replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&');
+const snippet = guide.match(/<code id="spec">([\s\S]*?)<\/code>/)?.[1];
+if (!snippet) throw Error('Missing architecture example in guide.html');
+const spec = snippet.replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&');
 
-function generate(variant) {
+function generate(variant: 'normal' | 'bypass'): string {
   const project = join(work, variant);
   const report = join(work, variant + '-report');
   mkdirSync(project);
@@ -53,7 +55,7 @@ function generate(variant) {
 
 // Wrap the modules only in the playback bundle. Original implementations
 // keep their relative imports and are verified unmodified above.
-function stagePlayback() {
+function stagePlayback(): void {
   const demo = join(work, 'demo');
   mkdirSync(demo);
   copyFileSync(join(docs, 'demo', 'flow.js'), join(demo, 'flow.js'));
