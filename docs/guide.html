@@ -11,81 +11,70 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html">Examples</a><a href="guide.html" aria-current="page">Guide</a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="how-it-works/">How it works</a><a href="examples.html">Examples</a><a href="guide.html" aria-current="page">Guide</a></nav>
 </header>
 <main class="article">
   <h1>One checkout, <em>two paths.</em></h1>
-  <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one respects the boundary around Pricing.</p>
-  <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Basket, which calls Pricing.</div>
-  <p>The <a href="./">interactive diagram</a> combines two kinds of evidence. At build time, the Rust CLI checks the source and LikeC4 renders the dependency graph. When you run checkout, the browser records the calls and returns, then highlights them on that graph. An imported module can appear in the graph without ever lighting up.</p>
-  <p>Select the diagram to explore it in LikeC4, or download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
+  <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one gets the subtotal from Cart.</p>
+  <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Cart, which calls Pricing.</div>
+  <p><a href="./#checkout">Run both paths in your browser</a> or follow along with the <a href="https://github.com/cdaringe/contortionist#install-the-cli">installed Contortionist CLI</a>. You don’t need a copy of this repository.</p>
   <h2>1. Define the allowed calls</h2>
-  <p>Start with Rust 1.90+, Node.js 22.12+ and a POSIX shell. Build the CLI from a checkout of <a href="https://github.com/cdaringe/contortionist">Contortionist</a>. Keep the build and the new example in separate temporary directories. Every file in the example counts.</p>
-  <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
-cargo build --locked
-arch="$CARGO_TARGET_DIR/debug/arch"
-cd "$(mktemp -d)"</code></pre>
-  <p>Save this as <code>architecture.c4</code>. Each <code>calls</code> arrow is both required and allowed. No arrow connects Checkout directly to Pricing.</p>
+  <p>Start in an empty directory. Save this as <code>architecture.c4</code>. Each <code>calls</code> arrow is both required and allowed. No arrow connects Checkout directly to Pricing.</p>
   <pre><code id="spec">specification {
-  element javascript
+  element typescript
   relationship calls
 }
 model {
-  Checkout = javascript 'Checkout' {
+  Checkout = typescript 'Checkout' {
     metadata { body 'arithmetic' }
   }
-  Basket = javascript 'Basket'
-  Pricing = javascript 'Pricing' {
+  Cart = typescript 'Cart'
+  Pricing = typescript 'Pricing' {
     metadata { body 'arithmetic' }
   }
-  Checkout -[calls]-&gt; Basket
-  Basket -[calls]-&gt; Pricing
+  Checkout -[calls]-&gt; Cart
+  Cart -[calls]-&gt; Pricing
 }
 views { view checkout { include * } }
 </code></pre>
-  <p>The <code>arithmetic</code> setting lets you edit the return expression, not the module around it. Basket has no such permission: it must pass the count along unchanged.</p>
+  <p>The <code>arithmetic</code> setting lets you edit the return expression, not the module around it. Cart has no such permission: for now it passes the count along unchanged.</p>
   <h2>2. Generate the three modules</h2>
-  <pre><code>"$arch" generate .</code></pre>
-  <p>Contortionist turns the arrows into imports and calls. Edit only the two arithmetic expressions so the files look like this. Preserve the final newline in each file.</p>
-  <h3>Pricing.js</h3>
-  <p>Each item costs $12. Pricing doesn’t need another module.</p>
-  <pre><code id="Pricing">export function run(x) { return (x * 12); }
+  <pre><code>contortionist generate .</code></pre>
+  <p>Edit only the two arithmetic expressions so the files look like this. Keep the final newline in each file. The <code>.js</code> import paths in the TypeScript source refer to the modules after compilation.</p>
+  <h3>Pricing.ts</h3>
+  <p>Each item costs $12.</p>
+  <pre><code id="Pricing">export function run(x: number): number { return (x * 12); }
 </code></pre>
-  <h3>Basket.js</h3>
-  <p>Leave this generated file alone. Basket is the only caller of Pricing.</p>
-  <pre><code id="Basket">import { run as run_Pricing } from './Pricing.js';
-export function run(x) { return run_Pricing(x); }
+  <h3>Cart.ts</h3>
+  <p>Leave this generated file alone. Cart is the only caller of Pricing.</p>
+  <pre><code id="Cart">import { run as run_Pricing } from './Pricing.js';
+export function run(x: number): number { return run_Pricing(x); }
 </code></pre>
-  <h3>Checkout.js</h3>
-  <p>Checkout adds $5 for shipping. It only needs to know about Basket.</p>
-  <pre><code id="Checkout">import { run as run_Basket } from './Basket.js';
-export function run(x) { return (run_Basket(x) + 5); }
+  <h3>Checkout.ts</h3>
+  <p>Checkout adds $5 for shipping to the subtotal it receives from Cart.</p>
+  <pre><code id="Checkout">import { run as run_Cart } from './Cart.js';
+export function run(x: number): number { return (run_Cart(x) + 5); }
 </code></pre>
-  <h2 id="verify">3. Check the result and the design</h2>
-  <pre><code>node --input-type=module -e \
-  'import {run} from "./Checkout.js"; console.log(run(3))'
-"$arch" verify .</code></pre>
-  <p>Node prints <strong>41</strong>. The CLI reports <strong>3 files, 2 observed dependencies</strong>. It checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t prove the price is right: changing 12 to 13 would still fit the architecture.</p>
+  <h2 id="verify">3. Verify the design</h2>
+  <pre><code>contortionist verify .</code></pre>
+  <p>Expect <strong>3 files, 2 observed dependencies</strong>. The CLI checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t run checkout or prove the price is right: changing 12 to 13 would still fit the architecture.</p>
   <h2>4. Take a shortcut</h2>
-  <p>Replace <code>Checkout.js</code> with this version. Run the same two commands again.</p>
+  <p>Replace <code>Checkout.ts</code> with this version and run <code>contortionist verify .</code> again.</p>
   <pre><code id="shortcut">import { run as run_Pricing } from './Pricing.js';
-export function run(x) { return (run_Pricing(x) + 5); }
+export function run(x: number): number { return (run_Pricing(x) + 5); }
 </code></pre>
-  <p>Node still prints <strong>41</strong>. Verification now fails. Among the diagnostics:</p>
-  <pre><code>Checkout.js:1: forbidden dependency Checkout -&gt; Pricing
-missing dependency Checkout -&gt; Basket</code></pre>
+  <p>The arithmetic still gives $41. Verification now fails. Among the diagnostics:</p>
+  <pre><code>Checkout.ts:1: forbidden dependency Checkout -&gt; Pricing
+missing dependency Checkout -&gt; Cart</code></pre>
   <h2>5. See the difference</h2>
   <p>Leave the shortcut in place. Export the report outside the example so it won’t be mistaken for an undeclared file.</p>
-  <pre><code>views=$(mktemp -d)
-"$arch" view . &gt; "$views/report.c4"
-npx --yes likec4@1.62.0 start "$views"</code></pre>
-  <p>Open the local URL printed by LikeC4. <strong>Desired</strong> shows the original arrows. <strong>Observed</strong> shows the imports, including Basket’s unused path to Pricing. <strong>Diff</strong> labels the missing and forbidden edges. Restore the original Checkout to make verification pass again.</p>
-  <p>This example uses a restricted source profile. For arbitrary handwritten code, a file digest can detect changes but cannot prove the absence of side effects. Strict verification reports that gap rather than passing it.</p>
+  <pre><code>contortionist view . &gt; ../checkout-report.c4</code></pre>
+  <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the rendered diff</a>. Restore the original Checkout to make verification pass again.</p>
+  <p>Download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
   <h2 id="repository">Check Contortionist itself</h2>
   <p>In a clean checkout of the Contortionist repository, inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">architecture model</a> and run the structural check:</p>
-  <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
-cargo run --locked -- check .</code></pre>
-  <p>The renderer can read the verification report, but it must not call the source analyzer directly. Compare the observed dependencies with the declared ones. The structural check can pass with coverage warnings even when strict verification is inconclusive.</p>
+  <pre><code>contortionist check .</code></pre>
+  <p>The renderer can read the verification report, but it must not call the source analyzer directly. The structural check can pass with coverage warnings even when strict verification is inconclusive.</p>
   <a class="arrow" href="examples.html">Explore examples <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>

@@ -10,7 +10,7 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html" aria-current="page">Examples</a><a href="guide.html">Guide</a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="how-it-works/">How it works</a><a href="examples.html" aria-current="page">Examples</a><a href="guide.html">Guide</a></nav>
 </header>
 <main class="article">
   <h1>Examples</h1>
@@ -18,7 +18,7 @@
   <section class="example">
     <span class="eyebrow">01 / Assigning responsibility</span>
     <h2>Who sets the order subtotal?</h2>
-    <p>Give Basket responsibility for the subtotal. Compare two implementations that charge the same amount today but respond differently to the next discount.</p>
+    <p>Give Cart responsibility for the subtotal. Compare two implementations that charge the same amount today but respond differently to the next discount.</p>
     <a class="arrow" href="./#checkout">Compare the paths →</a>
   </section>
   <section class="example">
@@ -41,12 +41,21 @@
     <p>Checkout now needs a price from a different system. Even with Rust on both sides, Store can no longer import quote directly. The model marks that link as <code>remote</code>.</p>
     <p>In the mixed version, TypeScript checkout contacts Java orders within Store. Orders then contacts the Rust quote service in Pricing. Both links cross processes, but only the second crosses systems.</p>
     <p>Download the model: <a href="examples/inter-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/inter-mixed.c4.example" download="architecture.c4">Five languages</a></p>
-    <p>For any of the four models, save the download as <code>architecture.c4</code> in an empty directory. Follow the <a href="https://github.com/cdaringe/contortionist#run-the-examples">CLI instructions</a> to generate local code and compare the views. Remote links appear in the design, but verification remains inconclusive without transport evidence.</p>
+  </section>
+  <section class="example" id="run">
+    <span class="eyebrow">Try the models</span>
+    <h2>Run the CLI</h2>
+    <p><a href="https://github.com/cdaringe/contortionist#install-the-cli">Install Contortionist</a>, then save any one of the four models as <code>architecture.c4</code> in an empty directory. Run these commands there:</p>
+    <pre><code>contortionist generate --local-only .
+contortionist check .
+contortionist view . &gt; ../report.c4
+contortionist verify .</code></pre>
+    <p>Both intra-system examples pass. In the inter-system examples, generation skips remote connections and verification exits with an inconclusive result. Open the report in LikeC4 to see which connections are unverified.</p>
   </section>
   <section class="example">
     <span class="eyebrow">Planned / Multiple repositories</span>
     <h2>One design across repositories</h2>
-    <p>What if Checkout, Basket and Pricing ship separately? A future example will compare their dependencies against a shared design and show which repository introduced a forbidden connection.</p>
+    <p>What if Checkout, Cart and Pricing ship separately? A future example will compare their dependencies against a shared design and show which repository introduced a forbidden connection.</p>
     <p>Today, Contortionist checks one directory at a time. It can show connections between services, but it can’t yet verify them.</p>
   </section>
 </main>

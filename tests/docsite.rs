@@ -12,7 +12,7 @@ fn snippet(id: &str) -> String {
         .replace("&lt;", "<")
         .replace("&amp;", "&");
     if id != "spec" {
-        let path = format!("{}/docs/demo/{id}.js", env!("CARGO_MANIFEST_DIR"));
+        let path = format!("{}/docs/demo/{id}.ts", env!("CARGO_MANIFEST_DIR"));
         assert_eq!(
             fs::read_to_string(path).unwrap(),
             decoded,
@@ -23,11 +23,34 @@ fn snippet(id: &str) -> String {
 }
 
 #[test]
+fn documented_cli() {
+    let dir = tempdir().unwrap();
+    let help = Command::new(env!("CARGO_BIN_EXE_contortionist"))
+        .current_dir(dir.path())
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(help.status.success());
+    let usage = String::from_utf8(help.stdout).unwrap();
+    for page in [
+        include_str!("../docs/guide.html"),
+        include_str!("../docs/examples.html"),
+        include_str!("../docs/how-it-works/index.html"),
+    ] {
+        assert!(!page.contains("cargo "));
+        for command in ["generate", "check", "verify", "view"] {
+            let invocation = format!("contortionist {command}");
+            assert!(usage.contains(&invocation) && page.contains(&invocation));
+        }
+    }
+}
+
+#[test]
 fn guide_walkthrough() {
     let dir = tempdir().unwrap();
     let root = dir.path();
     let run = |command: &str, success: bool| {
-        let output = Command::new(env!("CARGO_BIN_EXE_arch"))
+        let output = Command::new(env!("CARGO_BIN_EXE_contortionist"))
             .arg(command)
             .arg(root)
             .output()
@@ -43,14 +66,14 @@ fn guide_walkthrough() {
 
     fs::write(root.join("architecture.c4"), snippet("spec")).unwrap();
     run("generate", true);
-    for name in ["Checkout", "Basket", "Pricing"] {
-        fs::write(root.join(format!("{name}.js")), snippet(name)).unwrap();
+    for name in ["Checkout", "Cart", "Pricing"] {
+        fs::write(root.join(format!("{name}.ts")), snippet(name)).unwrap();
     }
     assert!(run("verify", true).contains("3 files, 2 observed dependencies"));
 
-    fs::write(root.join("Checkout.js"), snippet("shortcut")).unwrap();
+    fs::write(root.join("Checkout.ts"), snippet("shortcut")).unwrap();
     let error = run("verify", false);
-    assert!(error.contains("missing dependency Checkout -> Basket"));
+    assert!(error.contains("missing dependency Checkout -> Cart"));
     let views = run("view", true);
     assert!(views.contains("FORBIDDEN") && views.contains("MISSING"));
     assert!(

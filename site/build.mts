@@ -13,9 +13,9 @@ mkdirSync(output, { recursive: true });
 if (readdirSync(output).length) throw Error('Choose an empty destination');
 const work = mkdtempSync(join(tmpdir(), 'contortionist-build-'));
 const target = process.env.CARGO_TARGET_DIR ? resolve(process.env.CARGO_TARGET_DIR) : join(work, 'target');
-const arch = join(target, 'debug', 'arch');
+const cli = join(target, 'debug', 'contortionist');
 const likec4 = join(work, 'node_modules', 'likec4', 'bin', 'likec4.mjs');
-const modules = ['Checkout', 'Basket', 'Pricing'];
+const modules = ['Checkout', 'Cart', 'Pricing'];
 const guide = readFileSync(join(docs, 'guide.html'), 'utf8');
 const snippet = guide.match(/<code id="spec">([\s\S]*?)<\/code>/)?.[1];
 if (!snippet) throw Error('Missing architecture example in guide.html');
@@ -27,17 +27,17 @@ function generate(variant: 'normal' | 'bypass'): string {
   mkdirSync(project);
   mkdirSync(report);
   writeFileSync(join(project, 'architecture.c4'), spec);
-  execFileSync(arch, ['generate', project]);
+  execFileSync(cli, ['generate', project]);
   for (const name of modules) {
     const source = variant === 'bypass' && name === 'Checkout' ? 'shortcut' : name;
-    copyFileSync(join(docs, 'demo', source + '.js'), join(project, name + '.js'));
+    copyFileSync(join(docs, 'demo', source + '.ts'), join(project, name + '.ts'));
   }
-  const result = spawnSync(arch, ['verify', project], { encoding: 'utf8' });
+  const result = spawnSync(cli, ['verify', project], { encoding: 'utf8' });
   if (variant === 'normal' ? result.status !== 0 :
-      result.status !== 1 || !result.stderr.includes('forbidden dependency Checkout -> Pricing') || !result.stderr.includes('missing dependency Checkout -> Basket')) {
+      result.status !== 1 || !result.stderr.includes('forbidden dependency Checkout -> Pricing') || !result.stderr.includes('missing dependency Checkout -> Cart')) {
     throw Error(`Unexpected verification result for ${variant}: ${result.stderr}`);
   }
-  const model = execFileSync(arch, ['view', project], { encoding: 'utf8' });
+  const model = execFileSync(cli, ['view', project], { encoding: 'utf8' });
   // Project the CLI's own graphs without their outer grouping boxes. No edge list here.
   const views = ['desired', 'observed', 'diff'].map(mode => `
     view site_${mode} {
@@ -58,11 +58,11 @@ function generate(variant: 'normal' | 'bypass'): string {
 function stagePlayback(): void {
   const demo = join(work, 'demo');
   mkdirSync(demo);
-  copyFileSync(join(docs, 'demo', 'flow.js'), join(demo, 'flow.js'));
+  copyFileSync(join(docs, 'demo', 'flow.ts'), join(demo, 'flow.ts'));
   for (const name of [...modules, 'shortcut']) {
-    copyFileSync(join(docs, 'demo', name + '.js'), join(demo, `impl-${name}.js`));
+    copyFileSync(join(docs, 'demo', name + '.ts'), join(demo, `impl-${name}.ts`));
     const component = name === 'shortcut' ? 'Checkout' : name;
-    writeFileSync(join(demo, name + '.js'), `
+    writeFileSync(join(demo, name + '.ts'), `
       import { run as implementation } from './impl-${name}.js';
       import { instrument } from '../trace.js';
       export const run = instrument('${component}', implementation);
@@ -72,7 +72,7 @@ function stagePlayback(): void {
 
 try {
   execFileSync('cargo', ['build', '--locked', '--target-dir', target], { cwd: root, stdio: 'inherit' });
-  for (const name of ['package.json', 'package-lock.json', 'client.jsx', 'trace.js']) {
+  for (const name of ['package.json', 'package-lock.json', 'client.tsx', 'trace.ts']) {
     copyFileSync(join(import.meta.dirname, name), join(work, name));
   }
   execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: 'inherit' });
@@ -85,7 +85,7 @@ try {
   stagePlayback();
   const { build } = createRequire(join(work, 'package.json'))('esbuild');
   await build({
-    absWorkingDir: work, entryPoints: ['client.jsx'], outfile: join(output, 'diagram.js'),
+    absWorkingDir: work, entryPoints: ['client.tsx'], outfile: join(output, 'diagram.js'),
     bundle: true, minify: true, format: 'esm', jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': '"production"' },
     legalComments: 'linked',

@@ -8,7 +8,7 @@ import { capture } from './trace.js';
 
 // Let LikeC4 own selection, layout and drawing. Node IDs belong to the report,
 // not the animation: look them up in the displayed view, never by position.
-function Trace({ active }) {
+function Trace({ active }: { active?: string }) {
   const diagram = useDiagram();
   useEffect(() => {
     const node = diagram.currentView.nodes.find(n => n.title.replace(/^violation: /, '') === active);
@@ -18,9 +18,10 @@ function Trace({ active }) {
   return null;
 }
 
-const root = createRoot(document.getElementById('scene'));
+const scene = document.getElementById('scene')!;
+const root = createRoot(scene);
 const interactive = Boolean(document.getElementById('run'));
-function render(direct, mode, active) {
+function render(direct: boolean, mode: string, active?: string) {
   const View = direct ? Bypass : Normal;
   root.render(
     <View key={mode} viewId={`site_${mode}`} colorScheme="light" background="transparent"
@@ -30,4 +31,4 @@ function render(direct, mode, active) {
   );
 }
 if (interactive) setup(render, capture);
-else render(false, 'desired');
+else render(scene.dataset.variant === 'bypass', scene.dataset.view ?? 'desired');

@@ -2,7 +2,7 @@ use std::{fs, path::Path, process::Command};
 use tempfile::tempdir;
 
 fn run(root: &Path, command: &str, success: bool) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_arch"))
+    let output = Command::new(env!("CARGO_BIN_EXE_contortionist"))
         .args(command.split_whitespace())
         .arg(root)
         .output()

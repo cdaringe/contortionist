@@ -1,29 +1,34 @@
 import { run as checkout } from './Checkout.js';
 import { run as shortcut } from './shortcut.js';
 
-export function setup(render, capture) {
-  const run = document.querySelector('#run');
-  const bypass = document.querySelector('#bypass');
-  const status = document.querySelector('#status');
-  const mode = document.querySelector('#mode');
+type Render = (direct: boolean, mode: string, active?: string) => void;
+type Capture = (entry: typeof checkout, count: number) => {
+  total: number; steps: { name: string; message: string }[];
+};
+
+export function setup(render: Render, capture: Capture) {
+  const run = document.querySelector<HTMLButtonElement>('#run')!;
+  const bypass = document.querySelector<HTMLInputElement>('#bypass')!;
+  const status = document.querySelector<HTMLOutputElement>('#status')!;
+  const mode = document.querySelector<HTMLSelectElement>('#mode')!;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const count = 3;
 
   function update() {
-    document.querySelector('#verdict').textContent = bypass.checked
+    document.querySelector('#verdict')!.textContent = bypass.checked
       ? 'Bypasses the subtotal' : 'Uses the subtotal';
-    document.querySelector('#explanation').textContent = bypass.checked
-      ? 'Checkout asks Pricing directly. Any discount applied by Basket would be skipped.'
-      : 'Checkout asks Basket for the subtotal, then adds $5 for shipping.';
-    document.querySelector('.demo').classList.toggle('bypassed', bypass.checked);
+    document.querySelector('#explanation')!.textContent = bypass.checked
+      ? 'Checkout asks Pricing directly. Any discount applied by Cart would be skipped.'
+      : 'Checkout asks Cart for the subtotal, then adds $5 for shipping.';
+    document.querySelector('.demo')!.classList.toggle('bypassed', bypass.checked);
     status.textContent = bypass.checked
       ? 'Forbidden call: Checkout → Pricing'
-      : 'Checkout → Basket → Pricing';
+      : 'Checkout → Cart → Pricing';
     render(bypass.checked, mode.value);
   }
 
   // Replay the browser's call trace on the selected build-time LikeC4 view.
-  async function step(name, message) {
+  async function step(name: string, message: string) {
     render(bypass.checked, mode.value, name);
     status.textContent = message;
     await new Promise(resolve => setTimeout(resolve, 700));

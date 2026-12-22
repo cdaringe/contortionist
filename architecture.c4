@@ -1,6 +1,6 @@
 specification {
   element rust
-  element javascript
+  element typescript
   element asset
   relationship calls
 }
@@ -11,7 +11,7 @@ model {
       path 'src/main.rs'
       functions 'main'
       allows 'filesystem console'
-      reviewed '2cf5e902c4104383f7e3cf7aa8d012fccc957aabf1ccdc9407ddffbf446be7a0'
+      reviewed '0c7f6c9ea5ede320a548645efecfab771602492606b13ae3810e493545a697e9'
     }
   }
   model = rust 'LikeC4 frontend and model' {
@@ -63,19 +63,19 @@ model {
       path 'tests/conformance.rs'
       functions 'run boundaries arithmetic_contracts remote_is_not_a_local_call system_examples system_boundaries reviewed_code_is_not_proof'
       allows 'filesystem process'
-      reviewed 'a4622a1643bd813edbd229db391eabac62738f0231419b17d5717e9bb69a8d2f'
+      reviewed '8751f698b33deba854f14f2ba951ae5873660f0dbf680451ec13563e7e7603db'
     }
   }
   manifest = asset 'Cargo.toml' {
     metadata {
       path 'Cargo.toml'
-      reviewed '180ffb19a6321a2c37eeb06cde4b762dd0f3e0097e32cfb4c538ee5015ded4b9'
+      reviewed '3e515b142134d668f9a63884250fbffab023b733ab56adccda96c22f3adad661'
     }
   }
   lockfile = asset 'Cargo.lock' {
     metadata {
       path 'Cargo.lock'
-      reviewed '13026989ac4ec581fe02a46f51de60982433bca6300849f97e805cd18dcd4e8e'
+      reviewed '0ec9f85fad5d385321fd691502c9f39f0542e5bc925e75bcf247f5d9566402bd'
     }
   }
   agentRules = asset 'Repository rules for agents' {
@@ -87,7 +87,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed '19b2fb72065d6be4751420c92267a2779b2b5efe3997d9794b85628bdf1b0aad'
+      reviewed '8a69761f883b0c7bed978aeacf0dfc67851cf01a7208d15c1ed8f646e9c9fc6f'
     }
   }
   intraRust = asset 'Intra-system Rust example' {
@@ -124,39 +124,45 @@ model {
   documentation = rust 'Documentation tests' {
     metadata {
       path 'tests/docsite.rs'
-      functions 'snippet guide_walkthrough'
+      functions 'snippet documented_cli guide_walkthrough'
       allows 'filesystem process'
-      reviewed '6b572c21078a06a7bbf76754846825b19578fea219c1edae9ff6932b7e8daf57'
+      reviewed '34e6b435ddb04d76b3924792d921b7f05536f185423fa377641238fdc7855c8e'
     }
   }
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '2057699020c8f00efc8443954534c553259bfc4f325f03925725bc654a2887b9'
+      reviewed '7b145cb265e86d05536ea08d15d57b3270a3c231f640513625252fbbd6d45e3b'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '0629a289caf99b51b2ef425d4e1882d27c2b3a5381b571b436da05f69496fb33'
+      reviewed 'd7d6cfda0179025313de77a1f4ad3290e9e962770343cd81e569f51570d435bf'
+    }
+  }
+  howItWorks = asset 'How it works' {
+    metadata {
+      path 'docs/how-it-works/index.html'
+      reviewed 'fdda902df5271c76fb08c3910c47f47ebf92c74e918d1ccd5026cc6b40d74638'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '88bacb50cc4f56258280c920406bb8b8b7b532f056bbc36860feb991bee863c7'
+      reviewed 'b15dee76ad49c4234d2d454590d9c9189bf2e4920b4228a73603ce84f77d71ea'
     }
   }
   examples = asset 'Examples' {
     metadata {
       path 'docs/examples.html'
-      reviewed 'f77a8f6a6326b813668d11735e515e046e4a9a336ec7c15d35482aa1a20bb154'
+      reviewed '158e0f4fe80d45f965bdaff16f4c895ce5a6c450d90bcb4d5d0700902550f544'
     }
   }
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '0ab0b76fbe02c01592ecd38a79e7802e2771b1d9ab1c9d52a5cdf04492028c86'
+      reviewed '78eb90d6c386f037c6df8ac15f75abc39721fde4ff7af4b89abf4ae4ecf5d28a'
     }
   }
   mark = asset 'Logo' {
@@ -186,56 +192,56 @@ model {
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
       path 'site/build.mts'
-      reviewed '9d66f03999fc220d5e4ffea27d22a3d3b9872e829ce46809f139e9656eb00034'
+      reviewed '2631463249a05fedb495fbf76acabfd7e2232b048c55c9103a4fc240a00a2ba6'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {
     metadata {
-      path 'site/client.jsx'
-      reviewed 'cbacf5a343276a28bc62be332ef5c11ec1c00f3a24f7fd04721d5f1ac31a2d80'
+      path 'site/client.tsx'
+      reviewed '57f0b425cfd71b438d68787d656ba0319c860d43c16baaadd76390c5411bb091'
     }
   }
-  trace = javascript 'Browser call recorder' {
+  trace = typescript 'Browser call recorder' {
     metadata {
-      path 'site/trace.js'
-      reviewed '1a5751761f64a90946b4e8db150bd0bc998b27a9dab05e40b60bc63eac87339f'
+      path 'site/trace.ts'
+      reviewed 'a0c51a9d55fea77d9bfb21c8a461ad8bc5670ac62f959535f942463e33fd3fd1'
     }
   }
-  flow = javascript 'Diagram controller' {
+  flow = typescript 'Diagram controller' {
     metadata {
-      path 'docs/demo/flow.js'
-      reviewed '55c9f9210e26e8ccff798224ced46097d17800de464e1d50e6bca4bd421b71bf'
+      path 'docs/demo/flow.ts'
+      reviewed '5533b5ba854d5841ab025fcab461d1bb822ee8fffd09fd159cc3f36bde250872'
     }
   }
-  Checkout = javascript 'Checkout' {
+  Checkout = typescript 'Checkout' {
     metadata {
-      path 'docs/demo/Checkout.js'
-      reviewed '79780b8faa4602fba829a8a72ee8a5019e88791c162bcb75b5ac89eea787ef80'
+      path 'docs/demo/Checkout.ts'
+      reviewed 'a160c39338873d9e940cc2536626af72a30239e0d15ab34a85109d8b8518a15d'
     }
   }
-  Basket = javascript 'Basket' {
+  Cart = typescript 'Cart' {
     metadata {
-      path 'docs/demo/Basket.js'
-      reviewed '4ad6270ff70b1a51bcf348807c5a0d0812abd24fcb6a614bb5635a75877af20b'
+      path 'docs/demo/Cart.ts'
+      reviewed '4dbc1ca7f97e44671ccb1e6e2284ea53339ae40fbb17236df22a9986cfc32626'
     }
   }
-  Pricing = javascript 'Pricing' {
+  Pricing = typescript 'Pricing' {
     metadata {
-      path 'docs/demo/Pricing.js'
-      reviewed 'c70e13c15b1e3be027a154c939826f73161cbf7c623096c3b5d48ff4d5419a19'
+      path 'docs/demo/Pricing.ts'
+      reviewed '06bcdaf6fbe059f9ca1e9c68a3b6118fd06cee1cf6c828ea5012519672bbca2e'
     }
   }
-  shortcut = javascript 'Shortcut fixture' {
+  shortcut = typescript 'Shortcut fixture' {
     metadata {
-      path 'docs/demo/shortcut.js'
-      reviewed 'b8f63fcbb6a04c28798511af67f555836f16aa9d545735c1ff2d0ae84307324c'
+      path 'docs/demo/shortcut.ts'
+      reviewed '218e83a22def1a6448f98779c92a254ba851b69b6556dab0e3c6204fef619a63'
     }
   }
   flow -[calls]-> Checkout 'normal checkout'
   flow -[calls]-> shortcut 'demonstrate drift'
-  Checkout -[calls]-> Basket
-  Basket -[calls]-> Pricing
-  shortcut -[calls]-> Pricing 'skip Basket'
+  Checkout -[calls]-> Cart
+  Cart -[calls]-> Pricing
+  shortcut -[calls]-> Pricing 'skip Cart'
 
   cli -[calls]-> model 'parse'
   cli -[calls]-> generate 'write missing sources'
@@ -257,7 +263,7 @@ views {
   }
   view demo {
     title 'Interactive checkout and alternate path'
-    include flow, Checkout, Basket, Pricing, shortcut
+    include flow, Checkout, Cart, Pricing, shortcut
   }
   view repository {
     title 'Entire repository'

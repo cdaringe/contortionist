@@ -24,7 +24,8 @@ header a, footer a, .arrow { text-decoration: none; }
 .brand { gap: 11px; font-size: 23px; line-height: 1; font-weight: 700; letter-spacing: -.035em; color: var(--ink); }
 .brand img { width: 30px; height: 30px; }
 .brand:hover { text-decoration: none; }
-nav { gap: 36px; }
+nav { gap: 36px; flex-wrap: wrap; }
+nav a { white-space: nowrap; }
 nav a, footer, .eyebrow, .toolbar h2, .comparison h3 { font: 500 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 nav a { color: var(--ink); font-size: 13px; }
 nav a[aria-current] { color: var(--green); text-decoration: underline 2px; }
@@ -112,7 +113,7 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
   header { flex-wrap: wrap; gap: 18px; padding: 20px 0 16px; }
   .brand { font-size: 21px; gap: 8px; }
   .brand img { width: 25px; height: 25px; }
-  nav { gap: 14px; }
+  nav { gap: 8px 12px; }
   nav a, footer { font-size: 11px; }
   .intro, .article { margin-top: 36px; }
   .intro h1 { font-size: clamp(32px, 10vw, 56px); }

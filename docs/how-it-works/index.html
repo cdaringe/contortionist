@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · Contortionist</title>
+  <meta name="description" content="Follow a checkout rule from a LikeC4 model to generated TypeScript and see how Contortionist detects a shortcut in the source.">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="../diagram.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">contortionist</a>
+  <nav aria-label="Main"><a href="../what/">What</a><a href="./" aria-current="page">How it works</a><a href="../examples.html">Examples</a><a href="../guide.html">Guide</a></nav>
+</header>
+<main class="article">
+  <h1>How it works</h1>
+  <p class="dek">You decide that Cart owns the subtotal. How does Contortionist turn that decision into a check that catches a shortcut, even when the total is still right?</p>
+  <h2>Start with the decision</h2>
+  <p>In <code>architecture.c4</code>, name the components and draw two arrows. Each arrow requires a dependency. Leaving out an arrow matters too: Checkout has no permission to ask Pricing directly.</p>
+  <pre><code>Checkout -[calls]-&gt; Cart
+Cart -[calls]-&gt; Pricing</code></pre>
+  <h2>Generate the connections</h2>
+  <p><code>contortionist generate .</code> reads the model and creates missing modules. In the TypeScript example, the first arrow becomes an import of Cart and a call to its <code>run</code> function. Checkout starts with this line:</p>
+  <pre><code>import { run as run_Cart } from './Cart.js';</code></pre>
+  <p>You can delegate the shipping calculation without delegating that decision. The model allows an arithmetic expression in Checkout, so a teammate or coding agent can add $5 to the result of <code>run_Cart(x)</code>. Generating again won’t overwrite their edit.</p>
+  <h2>Compare the code with the model</h2>
+  <p><code>contortionist verify .</code> inventories the directory independently of the model. It checks for missing and extra files, reconstructs the expected modules, validates editable expressions and compares the dependencies it finds with the required arrows.</p>
+  <p>Suppose someone replaces the call to Cart with a direct call to Pricing. Three $12 items plus $5 shipping still cost $41. But the next discount applied by Cart will never reach Checkout.</p>
+  <h2 id="diff">Read the difference</h2>
+  <p><code>contortionist view .</code> emits a LikeC4 report. This is the actual diff from the <a href="../guide.html">checkout walkthrough</a> with the shortcut in place.</p>
+  <div class="scene" id="scene" data-variant="bypass" data-view="diff" aria-label="Checkout shortcut diff">Checkout → Cart is missing. Checkout → Pricing is forbidden. Cart → Pricing remains.</div>
+  <ol class="process">
+    <li><strong>Desired.</strong> Checkout asks Cart, and Cart asks Pricing.</li>
+    <li><strong>Observed.</strong> Checkout and Cart both import Pricing. Cart’s import still exists even though checkout no longer runs it.</li>
+    <li><strong>Diff.</strong> Checkout → Cart is missing. Checkout → Pricing is forbidden. Restoring the call through Cart fixes both findings.</li>
+  </ol>
+  <p>The CLI reads source. The <a href="../#checkout">interactive demo</a> also records a single checkout as it runs in your browser. That’s why a module can appear in the diagram without lighting up during playback.</p>
+  <h2>Know what a pass means</h2>
+  <p><code>contortionist check .</code> can flag drift in reviewed, handwritten files while reporting gaps. Strict verification won’t pass with those gaps. In the <a href="../examples.html">multi-language examples</a>, the CLI can verify local connections but can’t establish that a declared remote request actually happened.</p>
+  <p>Keep a separate test for the order total. Verification can tell you that Checkout uses Cart, not whether the discount is correct.</p>
+  <a class="arrow primary" href="../guide.html">Try the checkout walkthrough <span aria-hidden="true">→</span></a>
+</main>
+<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
+</body>
+</html>

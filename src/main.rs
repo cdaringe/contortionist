@@ -8,9 +8,25 @@ mod verify;
 use anyhow::{Result, bail, ensure};
 use std::{env, fs, path::Path};
 
+const USAGE: &str = "Usage:
+  contortionist generate [--local-only] [directory]
+  contortionist check [directory]
+  contortionist verify [directory]
+  contortionist view [directory]
+
+The directory defaults to the current directory and must contain architecture.c4.";
+
 fn main() -> Result<()> {
     let mut args = env::args().skip(1).peekable();
     let command = args.next().unwrap_or_default();
+    match command.as_str() {
+        "--help" | "-h" => {
+            println!("{USAGE}");
+            return Ok(());
+        }
+        "generate" | "check" | "verify" | "view" => {}
+        _ => bail!("{USAGE}"),
+    }
     let local_only = command == "generate" && args.next_if(|arg| arg == "--local-only").is_some();
     let dir = args.next().unwrap_or_else(|| ".".into());
     ensure!(args.next().is_none(), "expected one project directory");
@@ -61,9 +77,7 @@ fn main() -> Result<()> {
                 }
             );
         }
-        _ => bail!(
-            "usage: arch generate [--local-only] [directory] | arch check|verify|view [directory]"
-        ),
+        _ => unreachable!(),
     }
     Ok(())
 }

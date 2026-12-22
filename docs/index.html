@@ -12,7 +12,7 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html">Examples</a><a href="guide.html">Guide</a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="how-it-works/">How it works</a><a href="examples.html">Examples</a><a href="guide.html">Guide</a></nav>
 </header>
 <main>
   <section class="intro">
@@ -32,18 +32,18 @@
           <option value="diff" selected>Differences</option>
         </select>
       </label>
-      <label class="switch"><input id="bypass" type="checkbox" role="switch" disabled>Bypass Basket</label>
+      <label class="switch"><input id="bypass" type="checkbox" role="switch" disabled>Bypass Cart</label>
     </div>
     <div class="workbench">
-      <div class="scene" id="scene" aria-label="Checkout dependencies">Checkout calls Basket, which calls Pricing.</div>
+      <div class="scene" id="scene" aria-label="Checkout dependencies">Checkout calls Cart, which calls Pricing.</div>
       <div class="comparison">
         <div>
           <h3>Design decision</h3>
-          <p>Basket owns the subtotal. Discounts can change there without changing Checkout.</p>
+          <p>Cart owns the subtotal. Discounts can change there without changing Checkout.</p>
         </div>
         <div>
           <h3 id="verdict">Uses the subtotal</h3>
-          <p id="explanation">Checkout asks Basket for the subtotal, then adds $5 for shipping.</p>
+          <p id="explanation">Checkout asks Cart for the subtotal, then adds $5 for shipping.</p>
         </div>
       </div>
     </div>
@@ -52,7 +52,7 @@
       <output id="status" aria-live="polite"></output>
     </div>
   </section>
-  <p class="note">Try both paths. Both charge $41 today. Which one will still work when Basket starts applying discounts?</p>
+  <p class="note">Try both paths. Both charge $41 today. Which one will still work when Cart starts applying discounts? <a href="how-it-works/">See how the check works →</a></p>
 </main>
 <footer><a href="https://github.com/cdaringe/contortionist">Contortionist on GitHub</a><a href="what/">Architecture-driven development <span aria-hidden="true">→</span></a></footer>
 </body>
