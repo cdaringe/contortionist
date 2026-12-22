@@ -11,14 +11,14 @@ model {
       path 'src/main.rs'
       functions 'main'
       allows 'filesystem console'
-      reviewed '4cfa1bc02ebea05d14a592814e92d30a513f55f7b50a0afe74797884542e6037'
+      reviewed '2cf5e902c4104383f7e3cf7aa8d012fccc957aabf1ccdc9407ddffbf446be7a0'
     }
   }
   model = rust 'LikeC4 frontend and model' {
     metadata {
       path 'src/model.rs'
-      functions 'parse'
-      reviewed 'fe2f20c6ea8e64a80f6d86bc3ea8e64f2917c945af56236cdd8423d6b0aaf48f'
+      functions 'valid_id parse'
+      reviewed 'afbcce1cb64a1a89824e8638e8159ee07e26935d1e1d9f71e332dc45f6cef800'
     }
   }
   generate = rust 'Boundary generator' {
@@ -26,7 +26,7 @@ model {
       path 'src/generate.rs'
       functions 'boundary source validate write_missing'
       allows 'filesystem'
-      reviewed 'eecc90759dc0119f7cff1db90b5df1462a28645e5c941c46bcffa7e5c69d9de7'
+      reviewed '95ce0fc82279bc81777425f51ddd60dd33419a0417035dfd38d5c141b9e0f368'
     }
   }
   arithmetic = rust 'Arithmetic expression verifier' {
@@ -55,15 +55,15 @@ model {
     metadata {
       path 'src/diagram.rs'
       functions 'label render'
-      reviewed 'e17fadef04990caf5cd1f7344547f7161461c8e5e3338954694cc3c60ab57c24'
+      reviewed 'e1d6f6c972a6765e2e1b8fdcddf5138a90bc2560e08078319baef52d6327b5e0'
     }
   }
   tests = rust 'CLI mutation tests' {
     metadata {
       path 'tests/conformance.rs'
-      functions 'run boundaries arithmetic_contracts remote_is_not_a_local_call reviewed_code_is_not_proof'
+      functions 'run boundaries arithmetic_contracts remote_is_not_a_local_call system_examples system_boundaries reviewed_code_is_not_proof'
       allows 'filesystem process'
-      reviewed '7891da7b9a4c17b861f56a3fa9e7483191bb730aeff139a12781aae133a0d2a5'
+      reviewed 'a4622a1643bd813edbd229db391eabac62738f0231419b17d5717e9bb69a8d2f'
     }
   }
   manifest = asset 'Cargo.toml' {
@@ -81,7 +81,31 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed '9c39e8ea75128a7909a775317c2d2f15dff604eb31df3125f713b10ee5598be4'
+      reviewed 'ee49bdc57d273ce8eae7b7d45e4a02168ea4b4f06d7c52bf0408dfe26f8f7022'
+    }
+  }
+  intraRust = asset 'Intra-system Rust example' {
+    metadata {
+      path 'examples/intra-rust.c4.example'
+      reviewed '9c225389ec735ee74f0f0d4937bb4bdd70de18a91477c3002b3378e4299ee3ed'
+    }
+  }
+  intraMixed = asset 'Intra-system mixed example' {
+    metadata {
+      path 'examples/intra-mixed.c4.example'
+      reviewed 'e6032aaa1fff511dbc49da5ab54dbfcdf892fe288feb45bb861a774927056409'
+    }
+  }
+  interRust = asset 'Inter-system Rust example' {
+    metadata {
+      path 'examples/inter-rust.c4.example'
+      reviewed '75eebac2ba1b1492fbb03ba695591f91cad3d8f2af82c3cf43e0f9971f0f3299'
+    }
+  }
+  interMixed = asset 'Inter-system mixed example' {
+    metadata {
+      path 'examples/inter-mixed.c4.example'
+      reviewed '91993657d362ca14ad963e04733fecc778d8c787403753acb4de29ff9f101ee6'
     }
   }
   requirements = asset 'Requirements' {
@@ -102,7 +126,7 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '88ad8d4d1459e90f3b9105d651338efc6048f70db5ed1326dc0e84fa429530f0'
+      reviewed '05e3cb9cb317704cb22c2e2e7b223d1ec03ca2859d5e147a5a16068195d6519b'
     }
   }
   overview = asset 'What is Contortionist?' {
@@ -120,7 +144,7 @@ model {
   examples = asset 'Examples' {
     metadata {
       path 'docs/examples.html'
-      reviewed '23bdaf3251925c0ca28bd6625844e3c68feb9db0c1dd8e2103029d3066a57558'
+      reviewed 'ef3ad2ecd406c6bb6d466e506e4ddd11db1f949646bdc3be56c11524b31f7509'
     }
   }
   stylesheet = asset 'Site styles' {
@@ -147,10 +171,16 @@ model {
       reviewed '6228da458a76b9fe59dc70819cec3f998fee6d8cc3acb525a21ef12c29faf115'
     }
   }
+  pages = asset 'GitHub Pages deployment' {
+    metadata {
+      path '.github/workflows/pages.yml'
+      reviewed '30887ce96db3d7866bc4fa618a191e5c6fd9a0032e783338b59cb5fa0ee1b9b4'
+    }
+  }
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
       path 'site/build.mjs'
-      reviewed '150f7a1b86770b6ef1eed21430bd88bebed94d6f371e0a042c1d36b81ae4c368'
+      reviewed 'a2cf96cca5690e609792d9e5c86499153cbe723a375304aadb00811eaf3bdde3'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {

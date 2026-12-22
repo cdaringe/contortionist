@@ -1,0 +1,13 @@
+specification {
+  element rust
+  relationship calls
+}
+model {
+  checkout = rust 'Checkout' { metadata { system 'Store' } }
+  quote = rust 'Quote' { metadata { system 'Store' } }
+  subtotal = rust 'Subtotal' { metadata { system 'Store' } }
+
+  checkout -[calls]-> quote
+  quote -[calls]-> subtotal
+}
+views { view overview { include * } }

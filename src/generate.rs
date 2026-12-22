@@ -96,10 +96,10 @@ pub fn boundary(model: &Model, id: &str) -> Boundary {
     }
 }
 
-pub fn write_missing(root: &Path, model: &Model) -> Result<()> {
+pub fn write_missing(root: &Path, model: &Model, local_only: bool) -> Result<()> {
     ensure!(
-        model.remote.is_empty(),
-        "remote bindings require a transport contract; not generated"
+        local_only || model.remote.is_empty(),
+        "remote bindings require a transport contract; use generate --local-only to skip them"
     );
     let mut pending = vec![];
     for (id, node) in &model.nodes {

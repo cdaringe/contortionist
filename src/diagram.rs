@@ -34,7 +34,11 @@ pub fn render(model: &Model, r: &Report) -> String {
             } else {
                 ("", "green")
             };
-            writeln!(out,"    n{i} = component '{status}{id}' {{ technology '{}' style {{ color {color} }} }}",node.lang).unwrap();
+            let name = match &node.system {
+                Some(system) => format!("{system}/{id}"),
+                None => id.clone(),
+            };
+            writeln!(out,"    n{i} = component '{status}{name}' {{ technology '{}' style {{ color {color} }} }}",node.lang).unwrap();
         }
         if mode != "desired" {
             for (i, path) in r.extras.iter().enumerate() {

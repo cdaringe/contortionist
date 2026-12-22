@@ -29,6 +29,21 @@
     <a class="arrow" href="guide.html#repository">Check the repository →</a>
   </section>
   <section class="example">
+    <span class="eyebrow">03 / Intra-system</span>
+    <h2>Calculate a price inside Store</h2>
+    <p>In Rust, checkout calls quote, which calls subtotal. They all belong to Store. Change the first call to jump straight to subtotal and verification fails.</p>
+    <p>The mixed version puts five independent paths in Store: a JavaScript kiosk, TypeScript checkout, Java orders, Rust quotes and Bend offers. Each calls a helper in its own language. All five local paths can be verified.</p>
+    <p>Download the model: <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/intra-mixed.c4.example" download="architecture.c4">Five languages</a></p>
+  </section>
+  <section class="example">
+    <span class="eyebrow">04 / Inter-system</span>
+    <h2>Move quotes into Pricing</h2>
+    <p>Checkout now needs a price from a different system. Even with Rust on both sides, Store can no longer import quote directly. The model marks that link as <code>remote</code>.</p>
+    <p>In the mixed version, TypeScript checkout contacts Java orders within Store. Orders then contacts the Rust quote service in Pricing. Both links cross processes, but only the second crosses systems.</p>
+    <p>Download the model: <a href="examples/inter-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/inter-mixed.c4.example" download="architecture.c4">Five languages</a></p>
+    <p>For any of the four models, save the download as <code>architecture.c4</code> in an empty directory. Follow the <a href="https://github.com/cdaringe/contortionist#run-the-examples">CLI instructions</a> to generate local code and compare the views. Remote links appear in the design, but verification remains inconclusive without transport evidence.</p>
+  </section>
+  <section class="example">
     <span class="eyebrow">Planned / Multiple repositories</span>
     <h2>One design across repositories</h2>
     <p>What if Checkout, Basket and Pricing ship separately? A future example will compare their dependencies against a shared design and show which repository introduced a forbidden connection.</p>

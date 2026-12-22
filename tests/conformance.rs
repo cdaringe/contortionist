@@ -3,7 +3,7 @@ use tempfile::tempdir;
 
 fn run(root: &Path, command: &str, success: bool) -> String {
     let output = Command::new(env!("CARGO_BIN_EXE_arch"))
-        .arg(command)
+        .args(command.split_whitespace())
         .arg(root)
         .output()
         .unwrap();
@@ -162,6 +162,61 @@ fn remote_is_not_a_local_call() {
         fs::write(&spec, format!("{prefix} api -[{kind}]-> Db }}")).unwrap();
         assert!(run(d.path(), "verify", false).contains(expected));
     }
+}
+
+#[test]
+fn system_examples() {
+    for (spec, files, calls, remotes) in [
+        (include_str!("../examples/intra-rust.c4.example"), 3, 2, 0),
+        (include_str!("../examples/intra-mixed.c4.example"), 10, 5, 0),
+        (include_str!("../examples/inter-rust.c4.example"), 3, 1, 1),
+        (include_str!("../examples/inter-mixed.c4.example"), 10, 5, 4),
+    ] {
+        let d = tempdir().unwrap();
+        let root = d.path();
+        fs::write(root.join("architecture.c4"), spec).unwrap();
+        let generation = run(root, "generate", remotes == 0);
+        if remotes != 0 {
+            assert!(generation.contains("--local-only"));
+            assert_eq!(fs::read_dir(root).unwrap().count(), 1);
+            let skipped = run(root, "generate --local-only", true);
+            assert_eq!(skipped.matches("skipped remote binding").count(), remotes);
+        }
+        let summary = format!("{files} files, {calls} observed dependencies");
+        assert!(run(root, "check", true).contains(&summary));
+        let verdict = run(root, "verify", remotes == 0);
+        assert_eq!(verdict.matches("INCONCLUSIVE:").count(), remotes);
+        let views = run(root, "view", true);
+        assert!(views.contains("Store/"));
+        assert_eq!(views.matches("'remote'").count(), remotes);
+        assert_eq!(views.matches("'remote: unverified'").count(), remotes);
+    }
+}
+
+#[test]
+fn system_boundaries() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    let path = root.join("architecture.c4");
+    let spec = include_str!("../examples/inter-rust.c4.example");
+    for (mutation, message) in [
+        (
+            spec.replace("-[remote]->", "-[calls]->"),
+            "use remote across systems",
+        ),
+        (spec.replace("system 'Store'", ""), "specify system"),
+        (spec.replace("'Store'", "'Bad/Name'"), "invalid system id"),
+    ] {
+        fs::write(&path, mutation).unwrap();
+        assert!(run(root, "generate --local-only", false).contains(message));
+    }
+
+    // Moving quote into Pricing must not silently remove the old local call.
+    fs::write(&path, include_str!("../examples/intra-rust.c4.example")).unwrap();
+    run(root, "generate", true);
+    fs::write(&path, spec).unwrap();
+    assert!(run(root, "generate --local-only", false).contains("refusing to overwrite"));
+    assert!(run(root, "check", false).contains("forbidden dependency checkout -> quote"));
 }
 
 #[test]

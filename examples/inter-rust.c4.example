@@ -1,0 +1,14 @@
+specification {
+  element rust
+  relationship calls
+  relationship remote
+}
+model {
+  checkout = rust 'Checkout' { metadata { system 'Store' } }
+  quote = rust 'Quote' { metadata { system 'Pricing' } }
+  subtotal = rust 'Subtotal' { metadata { system 'Pricing' } }
+
+  checkout -[remote]-> quote
+  quote -[calls]-> subtotal
+}
+views { view overview { include * } }

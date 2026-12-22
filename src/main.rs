@@ -9,8 +9,9 @@ use anyhow::{Result, bail, ensure};
 use std::{env, fs, path::Path};
 
 fn main() -> Result<()> {
-    let mut args = env::args().skip(1);
+    let mut args = env::args().skip(1).peekable();
     let command = args.next().unwrap_or_default();
+    let local_only = command == "generate" && args.next_if(|arg| arg == "--local-only").is_some();
     let dir = args.next().unwrap_or_else(|| ".".into());
     ensure!(args.next().is_none(), "expected one project directory");
     let root = Path::new(&dir).canonicalize()?;
@@ -21,7 +22,11 @@ fn main() -> Result<()> {
     );
     let model = crate::model::parse(&fs::read_to_string(spec)?)?;
     if command == "generate" {
-        return crate::generate::write_missing(&root, &model);
+        crate::generate::write_missing(&root, &model, local_only)?;
+        for (a, b) in &model.remote {
+            eprintln!("skipped remote binding {a} -> {b}: local boundaries only");
+        }
+        return Ok(());
     }
     let report = crate::verify::check(&root, &model)?;
     match command.as_str() {
@@ -56,7 +61,9 @@ fn main() -> Result<()> {
                 }
             );
         }
-        _ => bail!("usage: arch generate|check|verify|view [directory]"),
+        _ => bail!(
+            "usage: arch generate [--local-only] [directory] | arch check|verify|view [directory]"
+        ),
     }
     Ok(())
 }

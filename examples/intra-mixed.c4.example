@@ -1,0 +1,27 @@
+specification {
+  element javascript
+  element typescript
+  element java
+  element rust
+  element bend
+  relationship calls
+}
+model {
+  Kiosk = javascript 'Kiosk' { metadata { system 'Store' } }
+  KioskTotal = javascript 'Kiosk total' { metadata { system 'Store' } }
+  Checkout = typescript 'Checkout' { metadata { system 'Store' } }
+  Preview = typescript 'Price preview' { metadata { system 'Store' } }
+  Orders = java 'Orders' { metadata { system 'Store' } }
+  Tax = java 'Tax' { metadata { system 'Store' } }
+  quote = rust 'Quote' { metadata { system 'Store' } }
+  subtotal = rust 'Subtotal' { metadata { system 'Store' } }
+  Offers = bend 'Offers' { metadata { system 'Store' } }
+  Discount = bend 'Discount' { metadata { system 'Store' } }
+
+  Kiosk -[calls]-> KioskTotal
+  Checkout -[calls]-> Preview
+  Orders -[calls]-> Tax
+  quote -[calls]-> subtotal
+  Offers -[calls]-> Discount
+}
+views { view overview { include * } }

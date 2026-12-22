@@ -10,12 +10,18 @@ pub struct Model {
     pub remote: Edges,
 }
 pub struct Node {
+    pub system: Option<String>,
     pub lang: String,
     pub path: String,
     pub reviewed: Option<String>,
     pub allows: BTreeSet<String>,
     pub functions: BTreeSet<String>,
     pub arithmetic: bool,
+}
+
+fn valid_id(id: &str) -> bool {
+    id.starts_with(|c: char| c.is_ascii_alphabetic())
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
 pub fn parse(text: &str) -> Result<Model> {
@@ -41,11 +47,7 @@ pub fn parse(text: &str) -> Result<Model> {
     let mut paths = BTreeSet::new();
     for el in body.elements() {
         let id = el.name().context("missing component id")?;
-        ensure!(
-            id.starts_with(|c: char| c.is_ascii_alphabetic())
-                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
-            "invalid id {id}"
-        );
+        ensure!(valid_id(&id), "invalid id {id}");
         let lang = el.kind_token().context("missing kind")?.to_string();
         ensure!(kinds.contains(&lang), "undeclared kind {lang}");
         let ext = match lang.as_str() {
@@ -79,6 +81,10 @@ pub fn parse(text: &str) -> Result<Model> {
                     }
                 }
             }
+        }
+        let system = meta.remove("system");
+        if let Some(name) = &system {
+            ensure!(valid_id(name), "{id}: invalid system id {name}");
         }
         let reviewed = meta.remove("reviewed");
         let arithmetic = match meta.remove("body").as_deref() {
@@ -134,6 +140,7 @@ pub fn parse(text: &str) -> Result<Model> {
                 .insert(
                     id.clone(),
                     Node {
+                        system,
                         lang,
                         path,
                         reviewed,
@@ -147,6 +154,14 @@ pub fn parse(text: &str) -> Result<Model> {
         );
     }
     ensure!(!model.nodes.is_empty(), "empty model");
+    if model.nodes.values().any(|node| node.system.is_some()) {
+        for (id, node) in &model.nodes {
+            ensure!(
+                node.lang == "asset" || node.system.is_some(),
+                "{id}: specify system on every source component or none"
+            );
+        }
+    }
     for r in body.relations() {
         let a = r.source().context("missing source")?.text();
         let b = r.target().context("missing target")?.text();
@@ -162,6 +177,10 @@ pub fn parse(text: &str) -> Result<Model> {
         let to = model.nodes.get(&b).context("unknown target")?;
         let edges = match kind.as_str() {
             "calls" => {
+                ensure!(
+                    from.system == to.system,
+                    "{a} -> {b}: use remote across systems"
+                );
                 ensure!(
                     from.lang == to.lang && from.lang != "asset",
                     "{a} -> {b}: use remote for service boundaries"

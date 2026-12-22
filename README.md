@@ -2,7 +2,11 @@
 
 One local `architecture.c4` drives generation, source checks, and LikeC4 views. The CLI is Rust; the viewer is optional. This is a narrow executable profile, not a general verifier of arbitrary programs.
 
-## Interactive docs
+## [Interactive docs](https://cdaringe.github.io/contortionist/)
+
+[Try checkout](https://cdaringe.github.io/contortionist/#checkout) · [Examples](https://cdaringe.github.io/contortionist/examples.html) · [Guide](https://cdaringe.github.io/contortionist/guide.html)
+
+[GitHub Pages](.github/workflows/pages.yml) builds and deploys the site on pushes to `main`. Set the repository's **Settings → Pages → Source** to **GitHub Actions**.
 
 Build from the repository root with Rust 1.90+, Node.js 22.12+ and npm. Serve the **generated directory**, not `docs/`:
 
@@ -15,6 +19,46 @@ python3 -m http.server 8175 --bind 127.0.0.1 --directory "$site"
 Open [localhost:8175](http://localhost:8175/). Publish the contents of `$site` to a static host. The build installs locked dependencies in a temporary workspace. It runs `arch verify` and `arch view` on both versions of [the walkthrough](docs/guide.html), validates the resulting models, and generates native React views using `likec4 gen react`. Each downloadable `.c4` report includes the site's presentation rules.
 
 **Source vs runtime:** LikeC4 draws the build-time source graph. The browser wraps each synchronous `run` export in the playback bundle to record calls and returns, then highlights the corresponding nodes via LikeC4's diagram API. No positions or edges are calculated in the UI. `cargo test --test docsite` checks that the guide's code matches the modules and that the CLI accepts the intended graph and rejects the shortcut.
+
+## Where it works in the stack
+
+`arch` checks **source files and their dependencies**. A system is an ownership boundary, not necessarily a single process or language. Choose the relationship by how the components communicate:
+
+| Scope | Example | What `arch` can establish |
+| --- | --- | --- |
+| Intra-system, in process | `Store/checkout -[calls]-> Store/quote` (Rust → Rust) | Generate the call and verify it against the source contract. Both ends must share a system and language. |
+| Intra-system, between services | `Store/Checkout -[remote]-> Store/Orders` (TypeScript → Java) | Show the intended link. Neither the request nor the transport is verified. |
+| Inter-system | `Store/Orders -[remote]-> Pricing/quote` (Java → Rust) | Require `remote` even if both ends are written in the same language. A local import is still forbidden. |
+
+Write `quote = rust 'Quote' { metadata { system 'Pricing' } }` to assign ownership. If you use `system`, label every source component; omit it everywhere for one implicit system. System IDs start with an ASCII letter and contain only letters, digits and underscores. `Pricing/quote` is a **report label**: use `quote` in the flat model. IDs and paths remain project-wide. There is no cross-language in-process bridge.
+
+### Run the examples
+
+Each row is a standalone model. The mixed examples use JavaScript, TypeScript, Java, Rust and Bend together. Compare the Rust pair to see what changes when `quote` moves out of `Store` into `Pricing`.
+
+| Model | Local source dependencies | Service links | `verify` after local generation |
+| --- | ---: | ---: | --- |
+| [Intra-system · Rust](examples/intra-rust.c4.example) | 2 | 0 | Pass |
+| [Intra-system · mixed](examples/intra-mixed.c4.example) | 5 independent pipelines | 0 | Pass |
+| [Inter-system · Rust](examples/inter-rust.c4.example) | 1 | 1 | Inconclusive |
+| [Inter-system · mixed](examples/inter-mixed.c4.example) | 5 | 3 within systems, 1 across | Inconclusive |
+
+From the repository root with Rust 1.90+, copy a template into a **fresh** directory for each run. The `.example` suffix keeps the models separate from this repository's LikeC4 workspace.
+
+```sh
+export CARGO_TARGET_DIR="$(mktemp -d)"
+example=inter-mixed  # or intra-rust, intra-mixed, inter-rust
+project=$(mktemp -d)
+views=$(mktemp -d)
+cp "examples/$example.c4.example" "$project/architecture.c4"
+cargo run --locked -- generate --local-only "$project"
+cargo run --locked -- check "$project"
+cargo run --locked -- view "$project" > "$views/report.c4"
+cargo run --locked -- verify "$project"
+# Optional: npx --yes likec4@1.62.0 start "$views"
+```
+
+For `inter-mixed`, `check` reports **10 files and 5 observed dependencies**. For example, `Orders.java` calls `Tax.run`, but it does not call the Rust pricing service. The four `remote` links appear in the desired view, are absent from observed evidence, and read `remote: unverified` in the diff. `verify` exits nonzero for those four gaps. These examples generate modules, not running services.
 
 ## Run on this repository
 
@@ -51,7 +95,9 @@ views { view overview { include * } }
 
 Run `cargo run -- generate /path/to/directory`, then `cargo run -- verify /path/to/directory`. Add a file, change `Leaf.bend`, or add an import, and verify again. `generate` creates missing boundaries and refuses to overwrite changes. The five supported kinds are `bend` (Bend 2), `java`, `javascript` (ESM), `typescript` (ESM with .js imports), and `rust` (sibling crate-root modules). Use language-valid non-reserved identifiers as filenames and module names. The generator writes modules, not a build system, entry point, domain implementation, or Bend proofs.
 
-`calls` is a required same-language source dependency. The generated contract is a pure `run` integer identity pipeline; dependencies compose in ID order and cycles are rejected. A model may contain multiple languages. Declare `relationship remote` and `a -[remote]-> b` for service links: these are drawn but there is no transport adapter. Generation refuses them and verification is inconclusive. Only one flat model is supported, without imports, extensions or deployments.
+`calls` is a required local source dependency. The generated contract is a pure `run` integer identity pipeline; dependencies compose in ID order and cycles are rejected. Only one flat model is supported, without imports, extensions or deployments.
+
+Declare `relationship remote` and `a -[remote]-> b` for service links. Plain `generate` refuses such a model before writing files. `generate --local-only` generates the local boundaries and lists each skipped binding. It does not create transport adapters, grant network access, or change the verification policy.
 
 ## Allow handwritten logic without a file hash
 
