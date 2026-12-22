@@ -186,7 +186,13 @@ model {
   pages = asset 'GitHub Pages deployment' {
     metadata {
       path '.github/workflows/pages.yml'
-      reviewed 'ea2398b706df0f1478125a9132b09acc958b19d0d55482291daa54d6ee4da57b'
+      reviewed '7b2f449d5b4b71be39a439a8499db97488310dbd4f8e54fa0e3bfea9cd855f3d'
+    }
+  }
+  pagesOrder = asset 'Pages deployment ordering' {
+    metadata {
+      path 'site/wait-for-pages.mts'
+      reviewed '89a986ee13ac3bb495ee2083d9fb778393e1b00b38885fb62a05efd033dbe3c2'
     }
   }
   siteBuild = asset 'Docs build script (opaque)' {

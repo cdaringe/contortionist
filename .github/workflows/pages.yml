@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: github-pages
@@ -28,6 +29,12 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
         run: node site/build.mts "$RUNNER_TEMP/site"
+      - name: Wait for any branch-based Pages deployment of this commit
+        if: github.event_name == 'push'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node site/wait-for-pages.mts
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/site
