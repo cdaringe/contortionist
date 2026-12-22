@@ -16,10 +16,13 @@ function select(id) {
 }
 
 function update() {
-  scene.classList.toggle('bypassed', bypass.checked);
+  const target = bypass.checked ? 'Pricing' : 'Basket';
+  document.querySelector('#binding').textContent = `run_${target}`;
+  document.querySelector('#dependency').textContent = `'./${target}.js'`;
+  scene.closest('.demo').classList.toggle('bypassed', bypass.checked);
   status.textContent = bypass.checked
-    ? 'Violation: Checkout cannot call Pricing directly.'
-    : 'Checkout calls Basket, which calls Pricing.';
+    ? 'Forbidden call: Checkout → Pricing'
+    : 'Checkout → Basket → Pricing';
 }
 
 // Replay this example's known call sequence, not an in-browser Rust verifier.

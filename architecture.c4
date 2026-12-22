@@ -102,7 +102,7 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed 'fe4820d8b6b99c1420fa75b1a87094dd0f825eba8c3311d68db43164a90e39e8'
+      reviewed '21f44589288d756d431f1f1aaa433b12007a9081dbefc03e5dde859517c395bb'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
@@ -120,19 +120,19 @@ model {
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed 'd9e37c75ca7e73c7708084812a7cfd788966f16e7615f15b1b73c4b064dd43a3'
+      reviewed '8df6fe6fa131d5e10cdcdb80b4323cb9f32a9c58e3379368a2ad3be610018cfd'
     }
   }
   mark = asset 'Logo' {
     metadata {
       path 'docs/mark.svg'
-      reviewed '21138af53063756ea77798e2f396e15413f4f8baa92f78775c6b8d58cc1accf1'
+      reviewed 'b90d664bfdf35d20cfab099528a8c42926a64ce4bd3dd9f605424c9cfbe4bc0a'
     }
   }
   flow = javascript 'Diagram controller' {
     metadata {
       path 'docs/demo/flow.js'
-      reviewed 'ef522357fd8a81e18186be736ee19634bdb0fc86657181532186c6fa23a2fe42'
+      reviewed '419e0f63305db3d5bbdceb504dd525405dbffdd7ef42c6e0973882f69a930919'
     }
   }
   Checkout = javascript 'Checkout' {
