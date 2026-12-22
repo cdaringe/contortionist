@@ -91,6 +91,67 @@ fn boundaries() {
 }
 
 #[test]
+fn arithmetic_contracts() {
+    for (lang, ext, call) in [
+        ("rust", "rs", "crate::Leaf::run(x)"),
+        ("javascript", "js", "run_Leaf(x)"),
+        ("typescript", "ts", "run_Leaf(x)"),
+        ("java", "java", "Leaf.run(x)"),
+        ("bend", "bend", "Leaf.run(x)"),
+    ] {
+        let d = tempdir().unwrap();
+        let root = d.path();
+        let spec = format!(
+            "specification {{ element {lang} relationship calls }}
+            model {{
+                Entry = {lang} 'Entry' {{ metadata {{ body 'arithmetic' }} }}
+                Leaf = {lang} 'Leaf'
+                Entry -[calls]-> Leaf
+            }}"
+        );
+        fs::write(root.join("architecture.c4"), spec).unwrap();
+        run(root, "generate", true);
+        let path = root.join(format!("Entry.{ext}"));
+        let generated = fs::read_to_string(&path).unwrap();
+        let annotation = if lang == "bend" { ": U32" } else { "" };
+        let edited = generated.replace(
+            call,
+            &format!("(({call} * 3 {annotation}) + 1 {annotation})"),
+        );
+        if lang == "bend" {
+            fs::write(&path, generated.replace(call, &format!("({call} + 1)"))).unwrap();
+            assert!(run(root, "verify", false).contains("require : U32"));
+        }
+        assert_ne!(edited, generated);
+        fs::write(&path, &edited).unwrap();
+        run(root, "verify", true);
+        run(root, "generate", true);
+        assert_eq!(fs::read_to_string(&path).unwrap(), edited);
+        for change in [
+            "x",
+            "other(CALL)",
+            "CALL; another()",
+            "(CALL + 01)",
+            "(CALL + x.foo)",
+            "CALL /* hidden */",
+            "CALL\nextra",
+            "(CALL * 2) + 5",
+        ] {
+            let bad = generated.replace(call, &change.replace("CALL", call));
+            fs::write(&path, bad).unwrap();
+            let diagnostic = run(root, "verify", false);
+            assert!(
+                diagnostic.contains(&format!("Entry.{ext}:")),
+                "{diagnostic}"
+            );
+            if change == "x" {
+                assert!(diagnostic.contains("missing required call"));
+            }
+        }
+    }
+}
+
+#[test]
 fn remote_is_not_a_local_call() {
     let d = tempdir().unwrap();
     let spec = d.path().join("architecture.c4");

@@ -1,43 +1,98 @@
 use crate::model::Model;
 use anyhow::{Result, ensure};
-use std::{fs::File, io::Write, path::Path};
+use std::{collections::BTreeSet, fs::File, io::Write, path::Path};
 
-// A deliberately small, deterministic boundary contract: a pure integer pipeline.
-pub fn source(model: &Model, id: &str) -> String {
-    let lang = model.nodes[id].lang.as_str();
+pub struct Boundary {
+    prefix: String,
+    suffix: &'static str,
+    callees: BTreeSet<String>,
+    editable: bool,
+    bend: bool,
+}
+
+impl Boundary {
+    pub fn source(&self) -> String {
+        let expr = self
+            .callees
+            .iter()
+            .fold("x".to_owned(), |expr, name| format!("{name}({expr})"));
+        format!("{}{expr}{}", self.prefix, self.suffix)
+    }
+
+    pub fn validate(&self, text: &str) -> Result<()> {
+        if self.editable
+            && let Some(body) = text
+                .strip_prefix(&self.prefix)
+                .and_then(|tail| tail.strip_suffix(self.suffix))
+        {
+            let line = self.prefix.lines().count();
+            return crate::arithmetic::validate(body, &self.callees, self.bend)
+                .map_err(|e| anyhow::anyhow!("{line}: {e}"));
+        }
+        let expected = self.source();
+        if expected != text {
+            let line = expected
+                .bytes()
+                .zip(text.bytes())
+                .take_while(|(a, b)| a == b)
+                .filter(|(a, _)| *a == b'\n')
+                .count()
+                + 1;
+            anyhow::bail!("{line}: implementation outside generated contract");
+        }
+        Ok(())
+    }
+}
+
+pub fn boundary(model: &Model, id: &str) -> Boundary {
+    let node = &model.nodes[id];
+    let lang = node.lang.as_str();
     let mut imports = String::new();
+    let mut callees = BTreeSet::new();
     if lang == "bend" {
         imports.push_str("import Base\n");
     }
-    let mut expr = "x".to_owned();
     for (_, dep) in model.calls.iter().filter(|(from, _)| from == id) {
-        expr = match lang {
+        let name = match lang {
             "javascript" | "typescript" => {
                 imports.push_str(&format!(
                     "import {{ run as run_{dep} }} from './{dep}.js';\n"
                 ));
-                format!("run_{dep}({expr})")
+                format!("run_{dep}")
             }
-            "rust" => format!("crate::{dep}::run({expr})"),
+            "rust" => format!("crate::{dep}::run"),
             "bend" => {
                 imports.push_str(&format!("import ./{dep}.bend as {dep}\n"));
-                format!("{dep}.run({expr})")
+                format!("{dep}.run")
             }
-            "java" => format!("{dep}.run({expr})"),
+            "java" => format!("{dep}.run"),
             _ => unreachable!(),
         };
+        callees.insert(name);
     }
-    match lang {
-        "javascript" => format!("{imports}export function run(x) {{ return {expr}; }}\n"),
-        "typescript" => {
-            format!("{imports}export function run(x: number): number {{ return {expr}; }}\n")
-        }
-        "java" => format!(
-            "public final class {id} {{\n  public static int run(int x) {{ return {expr}; }}\n}}\n"
+    let (prefix, suffix) = match lang {
+        "javascript" => (
+            format!("{imports}export function run(x) {{ return "),
+            "; }\n",
         ),
-        "rust" => format!("pub fn run(x: u32) -> u32 {{\n    {expr}\n}}\n"),
-        "bend" => format!("{imports}\ndef run(x: U32) -> U32:\n  {expr}\n"),
+        "typescript" => (
+            format!("{imports}export function run(x: number): number {{ return "),
+            "; }\n",
+        ),
+        "java" => (
+            format!("public final class {id} {{\n  public static int run(int x) {{ return "),
+            "; }\n}\n",
+        ),
+        "rust" => ("pub fn run(x: u32) -> u32 {\n    ".into(), "\n}\n"),
+        "bend" => (format!("{imports}\ndef run(x: U32) -> U32:\n  "), "\n"),
         _ => unreachable!(),
+    };
+    Boundary {
+        prefix,
+        suffix,
+        callees,
+        editable: node.arithmetic,
+        bend: lang == "bend",
     }
 }
 
@@ -52,15 +107,16 @@ pub fn write_missing(root: &Path, model: &Model) -> Result<()> {
             continue;
         }
         let path = root.join(&node.path);
-        let text = source(model, id);
+        let contract = boundary(model, id);
         if path.try_exists()? {
             ensure!(
-                path.symlink_metadata()?.is_file() && std::fs::read(&path)? == text.as_bytes(),
+                path.symlink_metadata()?.is_file()
+                    && contract.validate(&std::fs::read_to_string(&path)?).is_ok(),
                 "refusing to overwrite {}",
                 node.path
             );
         } else {
-            pending.push((path, text));
+            pending.push((path, contract.source()));
         }
     }
     for (path, text) in pending {

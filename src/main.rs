@@ -1,3 +1,4 @@
+mod arithmetic;
 mod diagram;
 mod generate;
 mod model;

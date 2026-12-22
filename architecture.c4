@@ -10,22 +10,29 @@ model {
       path 'src/main.rs'
       functions 'main'
       allows 'filesystem console'
-      reviewed '25c3c00d96bba9619cd322ca8ca47b80293ea7348cfaa2c8ca4222fd1808a507'
+      reviewed '4cfa1bc02ebea05d14a592814e92d30a513f55f7b50a0afe74797884542e6037'
     }
   }
   model = rust 'LikeC4 frontend and model' {
     metadata {
       path 'src/model.rs'
       functions 'parse'
-      reviewed '814031309f3040c6f870eb18fac5401bafc9acb0bb4fe30368539b416e28b38c'
+      reviewed 'fe2f20c6ea8e64a80f6d86bc3ea8e64f2917c945af56236cdd8423d6b0aaf48f'
     }
   }
   generate = rust 'Boundary generator' {
     metadata {
       path 'src/generate.rs'
-      functions 'source write_missing'
+      functions 'boundary source validate write_missing'
       allows 'filesystem'
-      reviewed 'b58124478076868f41e3cbba638eb329fcfe742eeddca4ce8eb6a221694dfe49'
+      reviewed 'eecc90759dc0119f7cff1db90b5df1462a28645e5c941c46bcffa7e5c69d9de7'
+    }
+  }
+  arithmetic = rust 'Arithmetic expression verifier' {
+    metadata {
+      path 'src/arithmetic.rs'
+      functions 'validate consume expression'
+      reviewed '28d3ee5f1468e4de78030890650c091777c0af28ac4345521e7b9d3e9ed8f46d'
     }
   }
   observe = rust 'Source analyzers' {
@@ -40,7 +47,7 @@ model {
       path 'src/verify.rs'
       functions 'inventory check'
       allows 'filesystem'
-      reviewed '56e8917ee06577a69e4cad93be20a724f18a9489fcb8b516361e94d2db1d0861'
+      reviewed '2e85505f37302d22c399213e3ab63f7dafad9ae976d60cedf2468986a0cab21e'
     }
   }
   diagram = rust 'LikeC4 renderer' {
@@ -53,9 +60,9 @@ model {
   tests = rust 'CLI mutation tests' {
     metadata {
       path 'tests/conformance.rs'
-      functions 'run boundaries remote_is_not_a_local_call reviewed_code_is_not_proof'
+      functions 'run boundaries arithmetic_contracts remote_is_not_a_local_call reviewed_code_is_not_proof'
       allows 'filesystem process'
-      reviewed 'e1e47b9bfc7277245e7588e8d35ab488219685b140a121a16ea96be523fa6c84'
+      reviewed '7891da7b9a4c17b861f56a3fa9e7483191bb730aeff139a12781aae133a0d2a5'
     }
   }
   manifest = asset 'Cargo.toml' {
@@ -73,7 +80,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed 'eca036f9fcf8d81611800dd18a56e24f4faac53454b0ba8b5bcd943dfa0b2b00'
+      reviewed 'ad49489cd2823e2b4aab51cce95d03dc434dc5c4ad000001e8e66c764010eeb5'
     }
   }
   requirements = asset 'Requirements' {
@@ -91,14 +98,15 @@ model {
   diagram -[calls]-> verify 'observations'
   generate -[calls]-> model 'contracts'
   verify -[calls]-> model 'policy'
-  verify -[calls]-> generate 'canonical source'
+  generate -[calls]-> arithmetic 'validate editable body'
+  verify -[calls]-> generate 'boundary contract'
   verify -[calls]-> observe 'implementation facts'
 }
 
 views {
   view compiler {
     title 'Architecture compiler'
-    include cli, model, generate, observe, verify, diagram
+    include cli, model, generate, arithmetic, observe, verify, diagram
   }
   view repository {
     title 'Entire repository'

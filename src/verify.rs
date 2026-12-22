@@ -61,23 +61,14 @@ pub fn check(root: &Path, model: &Model) -> Result<Report> {
             r.gaps.push(format!(
                 "{path}: byte approval does not prove capability or dependency coverage"
             ));
-        } else {
-            let expected = crate::generate::source(model, id);
-            if expected.as_bytes() != bytes {
-                let n = expected
-                    .bytes()
-                    .zip(&bytes)
-                    .take_while(|(a, b)| a == *b)
-                    .filter(|(a, _)| *a == b'\n')
-                    .count()
-                    + 1;
-                r.errors.push(format!(
-                    "{path}:{n}: implementation outside generated contract"
-                ));
-            }
         }
         if node.lang != "asset" {
             let text = std::str::from_utf8(&bytes).with_context(|| path.clone())?;
+            if node.reviewed.is_none()
+                && let Err(error) = crate::generate::boundary(model, id).validate(text)
+            {
+                r.errors.push(format!("{path}:{error}"));
+            }
             match crate::observe::scan(&node.lang, text) {
                 Err(e) => r.errors.push(format!("{path}: {e}")),
                 Ok(facts) => {

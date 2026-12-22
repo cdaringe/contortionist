@@ -16,7 +16,7 @@ cargo run --locked -- view . > "$views/report.c4"
 npx --yes likec4@1.62.0 start "$views"
 ```
 
-Use `npx --yes likec4@1.62.0 start .` for the original design. `view` emits a standalone LikeC4 workspace file with **desired**, **observed**, and **diff** diagrams; it is not a pass/fail gate. Red indicates violations, muted means missing, amber means only byte-reviewed, green means canonical generated source. The observed graph is evidence, not a complete call graph. The specification uses the native `likec4-syntax` parser; use `likec4 validate` separately for official editor/view semantics.
+Use `npx --yes likec4@1.62.0 start .` for the original design. `view` emits a standalone LikeC4 workspace file with **desired**, **observed**, and **diff** diagrams; it is not a pass/fail gate. Red indicates violations, muted means missing, amber means only byte-reviewed, green means a conforming generated boundary. The observed graph is evidence, not a complete call graph. The specification uses the native `likec4-syntax` parser; use `likec4 validate` separately for official editor/view semantics.
 
 ## Try generation
 
@@ -39,9 +39,23 @@ Run `cargo run -- generate /path/to/directory`, then `cargo run -- verify /path/
 
 `calls` is a required same-language source dependency. The generated contract is a pure `run` integer identity pipeline; dependencies compose in ID order and cycles are rejected. A model may contain multiple languages. Declare `relationship remote` and `a -[remote]-> b` for service links: these are drawn but there is no transport adapter. Generation refuses them and verification is inconclusive. Only one flat model is supported, without imports, extensions or deployments.
 
+## Allow handwritten logic without a file hash
+
+Opt an individual component into a checked expression grammar in the model **before generating**:
+
+```likec4
+Entry = bend 'Entry' {
+  metadata { body 'arithmetic' }
+}
+```
+
+With the `Entry -[calls]-> Leaf` edge above, edit the generated `Entry.bend` return expression to `((Leaf.run(x) * 3 : U32) + 1 : U32)`. Both `verify` and a repeat `generate` accept it; neither overwrites the edit. Equivalent expressions for Java, Rust, and JS/TS are `((Leaf.run(x) * 3) + 1)`, `((crate::Leaf::run(x) * 3) + 1)`, and `((run_Leaf(x) * 3) + 1)`.
+
+The entire surrounding module must still match. The one-line expression allows `x`, decimal literals from 0 to 2147483647 (no leading zeros), calls to the exact generated names, and fully parenthesized `+`, `-`, `*` operations. Each Bend operation requires `: U32`. Use spaces, not tabs; call names must touch `(`. All declared direct calls are required at least once; their order and multiplicity are free. Nesting is limited to 64. Unknown names, extra statements, comments and trailing tokens fail. This checks syntax and authority, **not** the intended formula, compiler acceptance, overflow behavior or cross-language numeric equivalence. It assumes trusted module resolution, numeric inputs and the standard runtime.
+
 ## What passes?
 
-- `verify` only succeeds for the exact generated profile. It compares **every byte** against regenerated source, inventories every file under the project root except the specification and root `.git/` directory, rejects links and special files, and checks observed edges. A new implementation cannot pass by escaping the import scanner. This is a source contract, not a guarantee about runtime behavior, external packages, installed compilers, or artifacts outside the root. Compile separately with your trusted toolchains.
+- `verify` only succeeds for generated boundaries. It compares every byte against regenerated source except explicitly editable expressions, which it parses completely. It inventories every file under the project root except the specification and root `.git/` directory, rejects links and special files, and checks observed edges. A new implementation cannot pass by escaping the import scanner. This is a source contract, not a guarantee about runtime behavior, external packages, installed compilers, or artifacts outside the root. Compile separately with your trusted toolchains.
 - `check` is a **weaker** structural drift gate for existing repositories. It accepts explicitly pinned files but prints coverage gaps. `verify` fails on those same gaps. Neither command updates the specification. Protect `architecture.c4` with independent review; changing the model changes the policy.
 - For a reviewed file, use element `metadata { path 'src/example.rs' reviewed '<SHA-256 hex>' functions 'run helper' allows 'filesystem console' }`. Review changes before updating the digest (`shasum -a 256 path`). `asset` pins non-source files, including manifests and lockfiles, without analyzing them. Pinning a lockfile detects changes but does not inspect dependency implementations.
 - For reviewed Rust, list all named functions/methods (unique names per file) under `functions`. The `syn` visitor checks signatures, direct `crate::module::...` paths, simple crate imports and selected effect paths. JS/TS, Java and Bend diagnostics use line patterns for imports, Java `.run` calls, and selected effects. `allows` supports `console`, `filesystem`, `network`, `process`. These probes cannot completely resolve aliases, macros, dynamic calls, FFI, resources or side effects and may misclassify code. A digest never converts incomplete analysis into a verified result.

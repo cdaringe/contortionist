@@ -15,6 +15,7 @@ pub struct Node {
     pub reviewed: Option<String>,
     pub allows: BTreeSet<String>,
     pub functions: BTreeSet<String>,
+    pub arithmetic: bool,
 }
 
 pub fn parse(text: &str) -> Result<Model> {
@@ -80,6 +81,11 @@ pub fn parse(text: &str) -> Result<Model> {
             }
         }
         let reviewed = meta.remove("reviewed");
+        let arithmetic = match meta.remove("body").as_deref() {
+            None => false,
+            Some("arithmetic") if reviewed.is_none() => true,
+            _ => bail!("{id}: only body 'arithmetic' on generated boundaries is supported"),
+        };
         let path = meta.remove("path").unwrap_or_else(|| format!("{id}.{ext}"));
         let allows = meta
             .remove("allows")
@@ -132,7 +138,8 @@ pub fn parse(text: &str) -> Result<Model> {
                         path,
                         reviewed,
                         allows,
-                        functions
+                        functions,
+                        arithmetic
                     }
                 )
                 .is_none(),
@@ -169,6 +176,14 @@ pub fn parse(text: &str) -> Result<Model> {
             _ => bail!("unknown relationship {kind}"),
         };
         ensure!(a != b && edges.insert((a, b)), "self or duplicate edge");
+    }
+    for (id, node) in &model.nodes {
+        if node.arithmetic {
+            ensure!(
+                model.calls.iter().filter(|(a, _)| a == id).count() <= 64,
+                "{id}: too many dependencies for the arithmetic profile"
+            );
+        }
     }
     // A cycle in the generated pipeline would recurse forever.
     let mut pending: BTreeSet<_> = model
