@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout walkthrough · Contortionist</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
+  <nav aria-label="Main"><a href="guide.html" aria-current="page">Guide</a><a href="examples.html">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="article">
+  <h1>One checkout, <em>two paths.</em></h1>
+  <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one respects the boundary around Pricing.</p>
+  <div class="flow" aria-label="Checkout calls Basket, Basket calls Pricing"><b>Checkout</b> → <b>Basket</b> → <b>Pricing</b></div>
+  <p>The <a href="./">interactive diagram</a> runs the JavaScript below and replays the two known paths. The Rust CLI checks the source, not a recording of the running program. Let’s reproduce its verdict locally.</p>
+  <h2>1. Define the allowed calls</h2>
+  <p>Start with Rust 1.90+, Node.js 22.12+ and a POSIX shell. Build the CLI from a checkout of <a href="https://github.com/cdaringe/contortionist">Contortionist</a>. Keep the build and the new example in separate temporary directories. Every file in the example counts.</p>
+  <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo build --locked
+arch="$CARGO_TARGET_DIR/debug/arch"
+cd "$(mktemp -d)"</code></pre>
+  <p>Save this as <code>architecture.c4</code>. Each <code>calls</code> arrow is both required and allowed. No arrow connects Checkout directly to Pricing.</p>
+  <pre><code id="spec">specification {
+  element javascript
+  relationship calls
+}
+model {
+  Checkout = javascript 'Checkout' {
+    metadata { body 'arithmetic' }
+  }
+  Basket = javascript 'Basket'
+  Pricing = javascript 'Pricing' {
+    metadata { body 'arithmetic' }
+  }
+  Checkout -[calls]-&gt; Basket
+  Basket -[calls]-&gt; Pricing
+}
+views { view checkout { include * } }
+</code></pre>
+  <p>The <code>arithmetic</code> setting lets you edit the return expression, not the module around it. Basket has no such permission: it must pass the count along unchanged.</p>
+  <h2>2. Generate the three modules</h2>
+  <pre><code>"$arch" generate .</code></pre>
+  <p>Contortionist turns the arrows into imports and calls. Edit only the two arithmetic expressions so the files look like this. Preserve the final newline in each file.</p>
+  <h3>Pricing.js</h3>
+  <p>Each item costs $12. Pricing doesn’t need another module.</p>
+  <pre><code id="Pricing">export function run(x) { return (x * 12); }
+</code></pre>
+  <h3>Basket.js</h3>
+  <p>Leave this generated file alone. Basket is the only caller of Pricing.</p>
+  <pre><code id="Basket">import { run as run_Pricing } from './Pricing.js';
+export function run(x) { return run_Pricing(x); }
+</code></pre>
+  <h3>Checkout.js</h3>
+  <p>Checkout adds $5 for shipping. It only needs to know about Basket.</p>
+  <pre><code id="Checkout">import { run as run_Basket } from './Basket.js';
+export function run(x) { return (run_Basket(x) + 5); }
+</code></pre>
+  <h2 id="verify">3. Check the result and the design</h2>
+  <pre><code>node --input-type=module -e \
+  'import {run} from "./Checkout.js"; console.log(run(3))'
+"$arch" verify .</code></pre>
+  <p>Node prints <strong>41</strong>. The CLI reports <strong>3 files, 2 observed dependencies</strong>. It checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t prove the price is right: changing 12 to 13 would still fit the architecture.</p>
+  <h2>4. Take a shortcut</h2>
+  <p>Replace <code>Checkout.js</code> with this version. Run the same two commands again.</p>
+  <pre><code id="shortcut">import { run as run_Pricing } from './Pricing.js';
+export function run(x) { return (run_Pricing(x) + 5); }
+</code></pre>
+  <p>Node still prints <strong>41</strong>. Verification now fails. Among the diagnostics:</p>
+  <pre><code>Checkout.js:1: forbidden dependency Checkout -&gt; Pricing
+missing dependency Checkout -&gt; Basket</code></pre>
+  <h2>5. See the difference</h2>
+  <p>Leave the shortcut in place. Export the report outside the example so it won’t be mistaken for an undeclared file.</p>
+  <pre><code>views=$(mktemp -d)
+"$arch" view . &gt; "$views/report.c4"
+npx --yes likec4@1.62.0 start "$views"</code></pre>
+  <p>Open the local URL printed by LikeC4. <strong>Desired</strong> shows the original arrows. <strong>Observed</strong> shows the imports, including Basket’s unused path to Pricing. <strong>Diff</strong> labels the missing and forbidden edges. Restore the original Checkout to make verification pass again.</p>
+  <p>This example uses a restricted source profile. For arbitrary handwritten code, a file digest can detect changes but cannot prove the absence of side effects. Strict verification reports that gap rather than passing it.</p>
+  <a class="arrow" href="examples.html">Explore examples <span aria-hidden="true">→</span></a>
+</main>
+<footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>
+</body>
+</html>

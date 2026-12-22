@@ -1,5 +1,6 @@
 specification {
   element rust
+  element javascript
   element asset
   relationship calls
 }
@@ -80,7 +81,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed 'ad49489cd2823e2b4aab51cce95d03dc434dc5c4ad000001e8e66c764010eeb5'
+      reviewed '6e683dc866e9af3bf6bcfaeaed118760a9eb210f11aea6295a31201b560cd17f'
     }
   }
   requirements = asset 'Requirements' {
@@ -89,6 +90,81 @@ model {
       reviewed '431cd0d42c162be117f147327bdfa3d9e119577c2b7d3af85d1a276284171943'
     }
   }
+
+  documentation = rust 'Documentation tests' {
+    metadata {
+      path 'tests/docsite.rs'
+      functions 'snippet guide_walkthrough'
+      allows 'filesystem process'
+      reviewed '6b572c21078a06a7bbf76754846825b19578fea219c1edae9ff6932b7e8daf57'
+    }
+  }
+  homepage = asset 'Homepage' {
+    metadata {
+      path 'docs/index.html'
+      reviewed 'fe4820d8b6b99c1420fa75b1a87094dd0f825eba8c3311d68db43164a90e39e8'
+    }
+  }
+  walkthrough = asset 'Checkout walkthrough' {
+    metadata {
+      path 'docs/guide.html'
+      reviewed '92df8e353adfee42320231934495abfe0667090b8f39b8bd0382e1f762b9ba7c'
+    }
+  }
+  examples = asset 'Examples' {
+    metadata {
+      path 'docs/examples.html'
+      reviewed 'c29f2c824e5e5eb4f25e17d1ce8657d028f4b15262e4bb6805dbf16312cab5d9'
+    }
+  }
+  stylesheet = asset 'Site styles' {
+    metadata {
+      path 'docs/style.css'
+      reviewed 'd9e37c75ca7e73c7708084812a7cfd788966f16e7615f15b1b73c4b064dd43a3'
+    }
+  }
+  mark = asset 'Logo' {
+    metadata {
+      path 'docs/mark.svg'
+      reviewed '21138af53063756ea77798e2f396e15413f4f8baa92f78775c6b8d58cc1accf1'
+    }
+  }
+  flow = javascript 'Diagram controller' {
+    metadata {
+      path 'docs/demo/flow.js'
+      reviewed 'ef522357fd8a81e18186be736ee19634bdb0fc86657181532186c6fa23a2fe42'
+    }
+  }
+  Checkout = javascript 'Checkout' {
+    metadata {
+      path 'docs/demo/Checkout.js'
+      reviewed '79780b8faa4602fba829a8a72ee8a5019e88791c162bcb75b5ac89eea787ef80'
+    }
+  }
+  Basket = javascript 'Basket' {
+    metadata {
+      path 'docs/demo/Basket.js'
+      reviewed '4ad6270ff70b1a51bcf348807c5a0d0812abd24fcb6a614bb5635a75877af20b'
+    }
+  }
+  Pricing = javascript 'Pricing' {
+    metadata {
+      path 'docs/demo/Pricing.js'
+      reviewed 'c70e13c15b1e3be027a154c939826f73161cbf7c623096c3b5d48ff4d5419a19'
+    }
+  }
+  shortcut = javascript 'Shortcut fixture' {
+    metadata {
+      path 'docs/demo/shortcut.js'
+      reviewed 'b8f63fcbb6a04c28798511af67f555836f16aa9d545735c1ff2d0ae84307324c'
+    }
+  }
+  flow -[calls]-> Checkout 'normal checkout'
+  flow -[calls]-> shortcut 'demonstrate drift'
+  flow -[calls]-> Pricing 'display subtotal'
+  Checkout -[calls]-> Basket
+  Basket -[calls]-> Pricing
+  shortcut -[calls]-> Pricing 'skip Basket'
 
   cli -[calls]-> model 'parse'
   cli -[calls]-> generate 'write missing sources'
@@ -107,6 +183,10 @@ views {
   view compiler {
     title 'Architecture compiler'
     include cli, model, generate, arithmetic, observe, verify, diagram
+  }
+  view demo {
+    title 'Interactive checkout and alternate path'
+    include flow, Checkout, Basket, Pricing, shortcut
   }
   view repository {
     title 'Entire repository'

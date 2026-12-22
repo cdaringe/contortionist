@@ -2,6 +2,10 @@
 
 One local `architecture.c4` drives generation, source checks, and LikeC4 views. The CLI is Rust; the viewer is optional. This is a narrow executable profile, not a general verifier of arbitrary programs.
 
+## Interactive docs
+
+From the repository root, run `python3 -m http.server 8175 --bind 127.0.0.1 --directory docs` and open [localhost:8175](http://localhost:8175/). No frontend build is needed. The homepage runs the JavaScript modules under `docs/demo/`. [The guide](docs/guide.html) reproduces both checkout paths with the Rust CLI. `cargo test --test docsite` checks that the shown source matches the browser modules and that the CLI accepts the intended graph and rejects the shortcut.
+
 ## Run on this repository
 
 Use Rust 1.90+ and keep build products **outside** the checked tree. Inventory includes ignored files, even `target/` and generated reports. Start from a clean tree. If you already have build products inside it, move them out before checking.

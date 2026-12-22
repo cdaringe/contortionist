@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples · Contortionist</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
+  <nav aria-label="Main"><a href="guide.html">Guide</a><a href="examples.html" aria-current="page">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main class="article">
+  <h1>Examples</h1>
+  <p class="dek">Start with three modules, then see how Contortionist checks its own source tree.</p>
+  <section class="example">
+    <span class="eyebrow">JavaScript · strict verification</span>
+    <h2>A shortcut at checkout</h2>
+    <p>Skip a module without changing the result. See why a passing test for the total can miss a forbidden dependency.</p>
+    <a class="arrow" href="guide.html">Follow the walkthrough →</a>
+  </section>
+  <section class="example">
+    <span class="eyebrow">Rust · structural checks</span>
+    <h2>The compiler checks itself</h2>
+    <p>Contortionist’s renderer can read the model and the verification report, but it must not call the source analyzer directly. Inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">repository model</a>, then run this in a clean checkout:</p>
+    <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo run --locked -- check .</code></pre>
+    <p>Compare the observed dependency count with the model. Handwritten files also produce coverage warnings. A structural check can pass while <code>verify</code> remains inconclusive.</p>
+  </section>
+  <section class="example">
+    <span class="eyebrow">Planned · multiple repositories</span>
+    <h2>One design across repositories</h2>
+    <p>What if Checkout, Basket and Pricing ship separately? A future example will compare each repository’s observed dependencies against one shared design and show where a change crosses a service boundary.</p>
+    <p>Today the CLI checks one directory at a time. Remote edges are visualized, not verified.</p>
+  </section>
+</main>
+<footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>
+</body>
+</html>

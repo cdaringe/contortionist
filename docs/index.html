@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contortionist — Architecture in code</title>
+  <meta name="description" content="Define module boundaries in LikeC4. Generate code and catch dependencies that don't belong.">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="demo/flow.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
+  <nav aria-label="Main"><a href="guide.html">Guide</a><a href="examples.html">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>From diagram to <em>code.</em></h1>
+    <div class="lead">
+      <p>Define which modules can call each other in LikeC4. Generate the code and catch undeclared dependencies.</p>
+      <a class="arrow" href="guide.html">Walk through the code <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <section class="demo" aria-label="Interactive checkout example">
+    <div class="scene" id="scene">
+      <div class="stage">
+        <div class="shortcut" aria-hidden="true"><span>Undeclared call</span></div>
+        <div class="node" id="checkout">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#d1e6d9" d="m10 10 27 3 3 25-28 2Z"/><path d="M11 8h26v33l-5-3-4 3-4-3-4 3-4-3-5 3Z"/><path d="M17 16h14m-14 6h7m5 0h2m-14 6h7m5 0h2"/></svg>
+          <strong>Checkout</strong><small>$5 shipping</small>
+        </div>
+        <div class="wire" aria-hidden="true"><i></i></div>
+        <div class="node" id="basket">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#d1e6d9" d="M7 21h36l-6 17H12Z"/><path d="M6 19h36v5H6zm2 5 4 15h24l4-15M14 19l7-11m13 11L27 8M17 29l1 5m6-5v5m7-5-1 5"/></svg>
+          <strong>Basket</strong><small>3 items</small>
+        </div>
+        <div class="wire" aria-hidden="true"><i></i></div>
+        <div class="node" id="pricing">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#d1e6d9" d="M9 9h17l16 16-16 16L9 24Z"/><path d="M7 7h17l17 17-17 17L7 24Z"/><circle cx="15" cy="15" r="2.6"/><path d="m23 30 7-7m-11 3 7-7"/></svg>
+          <strong>Pricing</strong><small>$12 per item</small>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="run" disabled><svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M2 2 12 8 2 14Z"/></svg>Run checkout</button>
+      <output id="status" aria-live="polite">Checkout calls Basket, which calls Pricing.</output>
+      <label class="switch"><input id="bypass" type="checkbox" role="switch" disabled><span></span>Bypass Basket</label>
+    </div>
+  </section>
+  <noscript>Open the <a href="guide.html">step-by-step guide</a> for a non-interactive version.</noscript>
+  <p class="note">Try bypassing Basket. The total stays the same, but the architecture changes.</p>
+</main>
+<footer><span>Contortionist</span><a href="guide.html#verify">How verification works <span aria-hidden="true">→</span></a></footer>
+</body>
+</html>
