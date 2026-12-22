@@ -11,7 +11,7 @@ export function setup(render, capture) {
 
   function update() {
     document.querySelector('#verdict').textContent = bypass.checked
-      ? 'Breaks the rule' : 'Matches the design';
+      ? 'Bypasses the subtotal' : 'Uses the subtotal';
     document.querySelector('#explanation').textContent = bypass.checked
       ? 'Checkout asks Pricing directly. Any discount applied by Basket would be skipped.'
       : 'Checkout asks Basket for the subtotal, then adds $5 for shipping.';

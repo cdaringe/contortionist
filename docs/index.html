@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contortionist — Keep code aligned with its design</title>
-  <meta name="description" content="Contortionist turns software architecture into rules that guide new code and catch changes that cross module boundaries.">
+  <title>Contortionist — Architecture-driven development</title>
+  <meta name="description" content="Build software from a design you control. Contortionist generates modules and connections from your architecture and shows how the implementation compares.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="diagram.js"></script>
@@ -16,15 +16,15 @@
 </header>
 <main>
   <section class="intro">
-    <h1>Keep code aligned<br>with its design.</h1>
+    <h1>Design the system.<br>Delegate the code.</h1>
     <div class="lead">
-      <p>Contortionist turns your architecture into rules. It generates the starting code and flags changes that cross module boundaries.</p>
+      <p>You decide how the software fits together. Contortionist generates modules and connections from your architecture, then shows how the code compares as it evolves.</p>
       <a class="arrow primary" href="what/">What is Contortionist? <span aria-hidden="true">→</span></a>
     </div>
   </section>
   <section class="demo" id="checkout" aria-label="Interactive checkout example">
     <div class="toolbar">
-      <h2><span>01</span> A shortcut at checkout</h2>
+      <h2><span>01</span> Who owns the subtotal?</h2>
       <label class="view-picker">View
         <select id="mode" aria-label="Diagram view" disabled>
           <option value="desired">Design</option>
@@ -38,11 +38,11 @@
       <div class="scene" id="scene" aria-label="Checkout dependencies">Checkout calls Basket, which calls Pricing.</div>
       <div class="comparison">
         <div>
-          <h3>The rule</h3>
-          <p>Only Basket can ask Pricing for a price. Checkout must go through Basket.</p>
+          <h3>Design decision</h3>
+          <p>Basket owns the subtotal. Discounts can change there without changing Checkout.</p>
         </div>
         <div>
-          <h3 id="verdict">Matches the design</h3>
+          <h3 id="verdict">Uses the subtotal</h3>
           <p id="explanation">Checkout asks Basket for the subtotal, then adds $5 for shipping.</p>
         </div>
       </div>
@@ -52,8 +52,8 @@
       <output id="status" aria-live="polite"></output>
     </div>
   </section>
-  <p class="note">Try both paths. The total stays at $41, but only one path respects the rule.</p>
+  <p class="note">Try both paths. Both charge $41 today. Which one will still work when Basket starts applying discounts?</p>
 </main>
-<footer><a href="https://github.com/cdaringe/contortionist">Contortionist on GitHub</a><a href="what/">Why boundaries matter <span aria-hidden="true">→</span></a></footer>
+<footer><a href="https://github.com/cdaringe/contortionist">Contortionist on GitHub</a><a href="what/">Architecture-driven development <span aria-hidden="true">→</span></a></footer>
 </body>
 </html>

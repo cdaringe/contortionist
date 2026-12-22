@@ -132,13 +132,13 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '05e3cb9cb317704cb22c2e2e7b223d1ec03ca2859d5e147a5a16068195d6519b'
+      reviewed '2057699020c8f00efc8443954534c553259bfc4f325f03925725bc654a2887b9'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '41c8dfa7a767754e7c6893cbccdd5d8078b6e992568ef7c0f6b20907ca5bfed1'
+      reviewed '0629a289caf99b51b2ef425d4e1882d27c2b3a5381b571b436da05f69496fb33'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
@@ -150,7 +150,7 @@ model {
   examples = asset 'Examples' {
     metadata {
       path 'docs/examples.html'
-      reviewed 'ef3ad2ecd406c6bb6d466e506e4ddd11db1f949646bdc3be56c11524b31f7509'
+      reviewed 'f77a8f6a6326b813668d11735e515e046e4a9a336ec7c15d35482aa1a20bb154'
     }
   }
   stylesheet = asset 'Site styles' {
@@ -204,7 +204,7 @@ model {
   flow = javascript 'Diagram controller' {
     metadata {
       path 'docs/demo/flow.js'
-      reviewed '6d43bb1de91c0c333c64972ff4d4d85c7d4a1f8b3c93fafba8c84de8f3c67c95'
+      reviewed '55c9f9210e26e8ccff798224ced46097d17800de464e1d50e6bca4bd421b71bf'
     }
   }
   Checkout = javascript 'Checkout' {

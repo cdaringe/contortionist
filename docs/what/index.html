@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What is Contortionist?</title>
-  <meta name="description" content="Decide what belongs in your software, which parts may communicate, and how to spot a change that breaks those decisions.">
+  <meta name="description" content="Architecture-driven development puts product requirements and system design in your hands, even when someone else writes the implementation.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,22 +15,25 @@
 </header>
 <main class="article">
   <h1>What is Contortionist?</h1>
-  <p class="dek">Contortionist lets you define what belongs in a software system and which parts may depend on each other. It uses that design to generate module boundaries and check the code as it changes.</p>
-  <h2>Why check the architecture?</h2>
-  <p>Imagine a store where Basket owns the order subtotal. Checkout asks Basket for that number and adds shipping. A developer notices that Basket just forwards the request to Pricing, so they take a shortcut and call Pricing directly.</p>
-  <p>Both versions charge $41. A test for the total passes either way.</p>
-  <p>Next month, Basket starts applying discounts. The shortcut now skips them. The moment Checkout bypassed Basket was the moment to flag that change, before a customer paid too much.</p>
-  <a class="arrow" href="../#checkout">Try both paths <span aria-hidden="true">→</span></a>
+  <p class="dek">Contortionist is a way to build software from its architecture. You describe the system you want, use that design to generate a starting implementation, and see how the two evolve together.</p>
+  <h2>What do you want to control?</h2>
+  <p><strong>Product requirements</strong> describe what people should be able to do. <strong>Architecture</strong> describes how the system delivers it: which parts exist, what each is responsible for, and how they work together.</p>
+  <p>You can hand implementation to a teammate or a coding agent and still make both sets of decisions yourself. Contortionist focuses on the architecture. The design lives separately from the code, so you can propose a different structure before anyone implements it.</p>
+  <h2>One requirement, two designs</h2>
+  <p>Suppose the store needs a 10% discount on merchandise, with shipping charged in full. You could put the calculation in Checkout. Or you could make Basket responsible for the discounted subtotal and leave Checkout responsible for shipping.</p>
+  <p>Both designs can charge the right amount. But if the store also shows a running total while people shop, the second design gives both screens one place to get the same answer. That’s an architectural decision the requirement alone doesn’t settle.</p>
+  <a class="arrow" href="../#checkout">See what happens when Checkout skips Basket <span aria-hidden="true">→</span></a>
   <h2>How does it work?</h2>
   <ol class="process">
-    <li><strong>Describe the design.</strong> Name the modules and the connections they need. A connection you leave out is off limits.</li>
-    <li><strong>Start with those boundaries.</strong> Contortionist can generate the modules and wire them together. You supply the business rules within the permitted areas.</li>
-    <li><strong>Compare the design with the code.</strong> See what you specified, what the code contains, and where they differ. A missing connection, an unexpected file, or a forbidden call gives you a specific change to review.</li>
+    <li><strong>Model the system.</strong> Name its parts and connect them. Review the diagram while a change is still a design choice.</li>
+    <li><strong>Build from the model.</strong> Contortionist generates the modules and the calls between them. You or a coding agent supply the business logic.</li>
+    <li><strong>Compare design and implementation.</strong> Inspect the intended system, the structure found in the code, and the differences. Look for missing pieces as well as additions you never asked for.</li>
+    <li><strong>Decide how to evolve it.</strong> If several products need the same discounts, you might introduce a shared Promotions module. Change the design deliberately, then use it to review the implementation.</li>
   </ol>
-  <p>If the change is intentional, revise the design. Otherwise, fix the implementation. The code doesn’t get to redefine the architecture by accident.</p>
-  <h2>What does a match tell you?</h2>
-  <p>It tells you the checked structure matches the design. It doesn’t tell you whether $41 is the right price. You still need tests for that.</p>
-  <p>Today, strict verification covers generated modules with limited room for handwritten logic. For more general code, Contortionist can flag structural changes, but it reports incomplete coverage rather than claiming every behavior is accounted for.</p>
+  <p>Checking dependencies is one part of that cycle. The same architecture guides what gets built in the first place and gives you a way to discuss what should change next.</p>
+  <h2>What can you use today?</h2>
+  <p>Contortionist generates small, connected modules and compares their source structure with the design. Strict verification covers generated modules with a limited range of handwritten expressions. For general code, it can flag structural changes and report gaps in coverage.</p>
+  <p>You still need separate checks for product behavior. The architecture can say that Checkout must get its subtotal from Basket. It can’t tell you whether Basket calculated 10% correctly.</p>
   <a class="arrow primary" href="../guide.html">Follow the checkout guide <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
