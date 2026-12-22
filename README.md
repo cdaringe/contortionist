@@ -4,7 +4,17 @@ One local `architecture.c4` drives generation, source checks, and LikeC4 views. 
 
 ## Interactive docs
 
-From the repository root, run `python3 -m http.server 8175 --bind 127.0.0.1 --directory docs` and open [localhost:8175](http://localhost:8175/). No frontend build is needed. The homepage runs the JavaScript modules under `docs/demo/`. [The guide](docs/guide.html) reproduces both checkout paths with the Rust CLI. `cargo test --test docsite` checks that the shown source matches the browser modules and that the CLI accepts the intended graph and rejects the shortcut.
+Build from the repository root with Rust 1.90+, Node.js 22.12+ and npm. Serve the **generated directory**, not `docs/`:
+
+```sh
+site=$(mktemp -d)
+node site/build.mjs "$site"
+python3 -m http.server 8175 --bind 127.0.0.1 --directory "$site"
+```
+
+Open [localhost:8175](http://localhost:8175/). Publish the contents of `$site` to a static host. The build installs locked dependencies in a temporary workspace. It runs `arch verify` and `arch view` on both versions of [the walkthrough](docs/guide.html), validates the resulting models, and generates native React views using `likec4 gen react`. Each downloadable `.c4` report includes the site's presentation rules.
+
+**Source vs runtime:** LikeC4 draws the build-time source graph. The browser wraps each synchronous `run` export in the playback bundle to record calls and returns, then highlights the corresponding nodes via LikeC4's diagram API. No positions or edges are calculated in the UI. `cargo test --test docsite` checks that the guide's code matches the modules and that the CLI accepts the intended graph and rejects the shortcut.
 
 ## Run on this repository
 

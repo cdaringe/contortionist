@@ -7,7 +7,7 @@
   <meta name="description" content="Define module boundaries in LikeC4. Generate code and catch undeclared dependencies.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="demo/flow.js"></script>
+  <script type="module" src="diagram.js"></script>
 </head>
 <body>
 <header>
@@ -25,19 +25,17 @@
   <section class="demo" aria-label="Interactive checkout example">
     <div class="toolbar">
       <h2><span>01</span> Checkout / JavaScript</h2>
+      <label class="view-picker">LikeC4
+        <select id="mode" aria-label="LikeC4 view" disabled>
+          <option value="desired">Desired</option>
+          <option value="observed">Observed</option>
+          <option value="diff" selected>Diff</option>
+        </select>
+      </label>
       <label class="switch"><input id="bypass" type="checkbox" role="switch" disabled>Bypass Basket</label>
     </div>
     <div class="workbench">
-      <div class="scene" id="scene">
-        <div class="stage">
-          <div class="shortcut" aria-hidden="true"><span>Forbidden call</span></div>
-          <div class="node" id="checkout"><strong>Checkout</strong><small>+ $5 shipping</small></div>
-          <div class="wire" aria-hidden="true"><i></i></div>
-          <div class="node" id="basket"><strong>Basket</strong><small>3 items</small></div>
-          <div class="wire" aria-hidden="true"><i></i></div>
-          <div class="node" id="pricing"><strong>Pricing</strong><small>$12 / item</small></div>
-        </div>
-      </div>
+      <div class="scene" id="scene" aria-label="LikeC4 checkout report">Loading LikeC4…</div>
       <div class="source">
         <div>
           <h3>architecture.c4</h3>
@@ -53,11 +51,12 @@ Basket <b>-[calls]-&gt;</b> Pricing</code></pre>
     </div>
     <div class="controls">
       <button id="run" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Run checkout</button>
-      <output id="status" aria-live="polite">Checkout → Basket → Pricing</output>
+      <output id="status" aria-live="polite"></output>
+      <a id="report" href="normal.c4" download>Download .c4</a>
     </div>
   </section>
   <noscript>Open the <a href="guide.html">step-by-step guide</a> for a non-interactive version.</noscript>
-  <p class="note">Bypass Basket to see a forbidden dependency. Both paths return $41.</p>
+  <p class="note">Bypass Basket to see the forbidden call in the diff. Select the diagram to explore it in LikeC4.</p>
 </main>
 <footer><span>Contortionist</span><a href="guide.html#verify">How verification works <span aria-hidden="true">→</span></a></footer>
 </body>

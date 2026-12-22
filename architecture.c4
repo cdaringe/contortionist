@@ -81,7 +81,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed '6e683dc866e9af3bf6bcfaeaed118760a9eb210f11aea6295a31201b560cd17f'
+      reviewed '9c39e8ea75128a7909a775317c2d2f15dff604eb31df3125f713b10ee5598be4'
     }
   }
   requirements = asset 'Requirements' {
@@ -102,13 +102,13 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '21f44589288d756d431f1f1aaa433b12007a9081dbefc03e5dde859517c395bb'
+      reviewed '08c6234316c78e5da0dff1f83be75934d4e575bb213c6740444dcf54ded54de1'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '92df8e353adfee42320231934495abfe0667090b8f39b8bd0382e1f762b9ba7c'
+      reviewed 'a12c2a43986371868ffceed438d6d3600358c45873e7f0645eca04bfc8bc0d72'
     }
   }
   examples = asset 'Examples' {
@@ -120,7 +120,7 @@ model {
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '8df6fe6fa131d5e10cdcdb80b4323cb9f32a9c58e3379368a2ad3be610018cfd'
+      reviewed 'fba338e6a1c83b770a259c9a9368f657e8784a1c114a24852d2cb83b12416270'
     }
   }
   mark = asset 'Logo' {
@@ -129,10 +129,40 @@ model {
       reviewed 'b90d664bfdf35d20cfab099528a8c42926a64ce4bd3dd9f605424c9cfbe4bc0a'
     }
   }
+  siteManifest = asset 'Docs dependencies' {
+    metadata {
+      path 'site/package.json'
+      reviewed '167d30217de1e3aa5abba1009a44c405334e03692c6cf5b2c2e3f039637de743'
+    }
+  }
+  siteLock = asset 'Docs lockfile' {
+    metadata {
+      path 'site/package-lock.json'
+      reviewed '6228da458a76b9fe59dc70819cec3f998fee6d8cc3acb525a21ef12c29faf115'
+    }
+  }
+  siteBuild = asset 'Docs build script (opaque)' {
+    metadata {
+      path 'site/build.mjs'
+      reviewed '150f7a1b86770b6ef1eed21430bd88bebed94d6f371e0a042c1d36b81ae4c368'
+    }
+  }
+  likec4Client = asset 'LikeC4 React adapter (opaque)' {
+    metadata {
+      path 'site/client.jsx'
+      reviewed '6423c9b6af2422f7ee522887f44f64ea600e1832e3940be3e31b8f539daee21b'
+    }
+  }
+  trace = javascript 'Browser call recorder' {
+    metadata {
+      path 'site/trace.js'
+      reviewed 'e87a89cc2c0d8c86a941423a15ba6b1a601f94a08f8e7a4a5640e6039d1b6353'
+    }
+  }
   flow = javascript 'Diagram controller' {
     metadata {
       path 'docs/demo/flow.js'
-      reviewed '419e0f63305db3d5bbdceb504dd525405dbffdd7ef42c6e0973882f69a930919'
+      reviewed '666d150eece25e7adc7e78a9ab54a579610e996e1eed73405b4602d228ebc64d'
     }
   }
   Checkout = javascript 'Checkout' {
@@ -161,7 +191,6 @@ model {
   }
   flow -[calls]-> Checkout 'normal checkout'
   flow -[calls]-> shortcut 'demonstrate drift'
-  flow -[calls]-> Pricing 'display subtotal'
   Checkout -[calls]-> Basket
   Basket -[calls]-> Pricing
   shortcut -[calls]-> Pricing 'skip Basket'

@@ -6,6 +6,7 @@
   <title>Checkout walkthrough · Contortionist</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="diagram.js"></script>
 </head>
 <body>
 <header>
@@ -15,8 +16,8 @@
 <main class="article">
   <h1>One checkout, <em>two paths.</em></h1>
   <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one respects the boundary around Pricing.</p>
-  <div class="flow" aria-label="Checkout calls Basket, Basket calls Pricing"><b>Checkout</b> → <b>Basket</b> → <b>Pricing</b></div>
-  <p>The <a href="./">interactive diagram</a> runs the JavaScript below and replays the two known paths. The Rust CLI checks the source, not a recording of the running program. Let’s reproduce its verdict locally.</p>
+  <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Basket, which calls Pricing.</div>
+  <p>The <a href="./">interactive diagram</a> combines two kinds of evidence. At build time, the Rust CLI checks the source and LikeC4 renders the dependency graph. When you run checkout, the browser records the calls and returns, then highlights them on that graph. An imported module can appear in the graph without ever lighting up.</p>
   <h2>1. Define the allowed calls</h2>
   <p>Start with Rust 1.90+, Node.js 22.12+ and a POSIX shell. Build the CLI from a checkout of <a href="https://github.com/cdaringe/contortionist">Contortionist</a>. Keep the build and the new example in separate temporary directories. Every file in the example counts.</p>
   <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"

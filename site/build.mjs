@@ -1,0 +1,93 @@
+// Keep toolchains, generated models and publication output out of the checked tree.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const docs = join(root, 'docs');
+const output = process.argv[2] ? resolve(process.argv[2]) : mkdtempSync(join(tmpdir(), 'contortionist-site-'));
+if (output === root || output.startsWith(root + '/')) throw Error('Choose a destination outside the repository');
+mkdirSync(output, { recursive: true });
+if (readdirSync(output).length) throw Error('Choose an empty destination');
+const work = mkdtempSync(join(tmpdir(), 'contortionist-build-'));
+const target = process.env.CARGO_TARGET_DIR ? resolve(process.env.CARGO_TARGET_DIR) : join(work, 'target');
+const arch = join(target, 'debug', 'arch');
+const likec4 = join(work, 'node_modules', 'likec4', 'bin', 'likec4.mjs');
+const modules = ['Checkout', 'Basket', 'Pricing'];
+const guide = readFileSync(join(docs, 'guide.html'), 'utf8');
+const spec = guide.match(/<code id="spec">([\s\S]*?)<\/code>/)[1].replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&');
+
+function generate(variant) {
+  const project = join(work, variant);
+  const report = join(work, variant + '-report');
+  mkdirSync(project);
+  mkdirSync(report);
+  writeFileSync(join(project, 'architecture.c4'), spec);
+  execFileSync(arch, ['generate', project]);
+  for (const name of modules) {
+    const source = variant === 'bypass' && name === 'Checkout' ? 'shortcut' : name;
+    copyFileSync(join(docs, 'demo', source + '.js'), join(project, name + '.js'));
+  }
+  const result = spawnSync(arch, ['verify', project], { encoding: 'utf8' });
+  if (variant === 'normal' ? result.status !== 0 :
+      result.status !== 1 || !result.stderr.includes('forbidden dependency Checkout -> Pricing') || !result.stderr.includes('missing dependency Checkout -> Basket')) {
+    throw Error(`Unexpected verification result for ${variant}: ${result.stderr}`);
+  }
+  const model = execFileSync(arch, ['view', project], { encoding: 'utf8' });
+  // Project the CLI's own graphs without their outer grouping boxes. No edge list here.
+  const views = ['desired', 'observed', 'diff'].map(mode => `
+    view site_${mode} {
+      title 'Checkout / ${mode} / ${variant}'
+      include ${mode}Graph.*
+      style * { size xs textSize xl }
+      autoLayout LeftRight 80
+    }`).join('\n');
+  const source = `${model}\nviews {${views}\n}\n`;
+  writeFileSync(join(report, 'report.c4'), source);
+  execFileSync(process.execPath, [likec4, 'validate', report], { cwd: work, stdio: 'inherit' });
+  execFileSync(process.execPath, [likec4, 'gen', 'react', report, '-o', join(work, variant + '.mjs')], { cwd: work, stdio: 'inherit' });
+  return source;
+}
+
+// Wrap the modules only in the playback bundle. Original implementations
+// keep their relative imports and are verified unmodified above.
+function stagePlayback() {
+  const demo = join(work, 'demo');
+  mkdirSync(demo);
+  copyFileSync(join(docs, 'demo', 'flow.js'), join(demo, 'flow.js'));
+  for (const name of [...modules, 'shortcut']) {
+    copyFileSync(join(docs, 'demo', name + '.js'), join(demo, `impl-${name}.js`));
+    const component = name === 'shortcut' ? 'Checkout' : name;
+    writeFileSync(join(demo, name + '.js'), `
+      import { run as implementation } from './impl-${name}.js';
+      import { instrument } from '../trace.js';
+      export const run = instrument('${component}', implementation);
+    `);
+  }
+}
+
+try {
+  execFileSync('cargo', ['build', '--locked', '--target-dir', target], { cwd: root, stdio: 'inherit' });
+  for (const name of ['package.json', 'package-lock.json', 'client.jsx', 'trace.js']) {
+    copyFileSync(join(import.meta.dirname, name), join(work, name));
+  }
+  execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: 'inherit' });
+  const normal = generate('normal');
+  const bypass = generate('bypass');
+  cpSync(docs, output, { recursive: true });
+  writeFileSync(join(output, 'normal.c4'), normal);
+  writeFileSync(join(output, 'bypass.c4'), bypass);
+  stagePlayback();
+  const { build } = createRequire(join(work, 'package.json'))('esbuild');
+  await build({
+    absWorkingDir: work, entryPoints: ['client.jsx'], outfile: join(output, 'diagram.js'),
+    bundle: true, minify: true, format: 'esm', jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': '"production"' },
+    legalComments: 'linked',
+  });
+  console.log(`Static site: ${output}`);
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
