@@ -78,6 +78,12 @@ model {
       reviewed '13026989ac4ec581fe02a46f51de60982433bca6300849f97e805cd18dcd4e8e'
     }
   }
+  agentRules = asset 'Repository rules for agents' {
+    metadata {
+      path 'AGENTS.md'
+      reviewed 'd6c90a3a6ac1b631a061dad2fa170b3cb7938e0504d7c260f9a858232e78c93b'
+    }
+  }
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
