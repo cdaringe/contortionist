@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is Contortionist?</title>
+  <meta name="description" content="Decide what belongs in your software, which parts may communicate, and how to spot a change that breaks those decisions.">
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">contortionist</a>
+  <nav aria-label="Main"><a href="./" aria-current="page">What</a><a href="../examples.html">Examples</a><a href="../guide.html">Guide</a></nav>
+</header>
+<main class="article">
+  <h1>What is Contortionist?</h1>
+  <p class="dek">Contortionist lets you define what belongs in a software system and which parts may depend on each other. It uses that design to generate module boundaries and check the code as it changes.</p>
+  <h2>Why check the architecture?</h2>
+  <p>Imagine a store where Basket owns the order subtotal. Checkout asks Basket for that number and adds shipping. A developer notices that Basket just forwards the request to Pricing, so they take a shortcut and call Pricing directly.</p>
+  <p>Both versions charge $41. A test for the total passes either way.</p>
+  <p>Next month, Basket starts applying discounts. The shortcut now skips them. The moment Checkout bypassed Basket was the moment to flag that change, before a customer paid too much.</p>
+  <a class="arrow" href="../#checkout">Try both paths <span aria-hidden="true">→</span></a>
+  <h2>How does it work?</h2>
+  <ol class="process">
+    <li><strong>Describe the design.</strong> Name the modules and the connections they need. A connection you leave out is off limits.</li>
+    <li><strong>Start with those boundaries.</strong> Contortionist can generate the modules and wire them together. You supply the business rules within the permitted areas.</li>
+    <li><strong>Compare the design with the code.</strong> See what you specified, what the code contains, and where they differ. A missing connection, an unexpected file, or a forbidden call gives you a specific change to review.</li>
+  </ol>
+  <p>If the change is intentional, revise the design. Otherwise, fix the implementation. The code doesn’t get to redefine the architecture by accident.</p>
+  <h2>What does a match tell you?</h2>
+  <p>It tells you the checked structure matches the design. It doesn’t tell you whether $41 is the right price. You still need tests for that.</p>
+  <p>Today, strict verification covers generated modules with limited room for handwritten logic. For more general code, Contortionist can flag structural changes, but it reports incomplete coverage rather than claiming every behavior is accounted for.</p>
+  <a class="arrow primary" href="../guide.html">Follow the checkout guide <span aria-hidden="true">→</span></a>
+</main>
+<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
+</body>
+</html>

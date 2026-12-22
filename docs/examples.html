@@ -10,32 +10,31 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="guide.html">Guide</a><a href="examples.html" aria-current="page">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html" aria-current="page">Examples</a><a href="guide.html">Guide</a></nav>
 </header>
 <main class="article">
   <h1>Examples</h1>
-  <p class="dek">Start with three modules, then see how Contortionist checks its own source tree.</p>
+  <p class="dek">What kinds of changes should an architecture check catch?</p>
   <section class="example">
-    <span class="eyebrow">JavaScript · strict verification</span>
+    <span class="eyebrow">01 / A forbidden dependency</span>
     <h2>A shortcut at checkout</h2>
-    <p>Skip a module without changing the result. See why a passing test for the total can miss a forbidden dependency.</p>
-    <a class="arrow" href="guide.html">Follow the walkthrough →</a>
+    <p>Checkout can get the same total by skipping Basket. Run both versions and see which boundary the shortcut breaks.</p>
+    <a class="arrow" href="./#checkout">Compare the paths →</a>
   </section>
   <section class="example">
-    <span class="eyebrow">Rust · structural checks</span>
-    <h2>The compiler checks itself</h2>
-    <p>Contortionist’s renderer can read the model and the verification report, but it must not call the source analyzer directly. Inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">repository model</a>, then run this in a clean checkout:</p>
-    <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
-cargo run --locked -- check .</code></pre>
-    <p>Compare the observed dependency count with the model. Handwritten files also produce coverage warnings. A structural check can pass while <code>verify</code> remains inconclusive.</p>
+    <span class="eyebrow">02 / A separation of responsibilities</span>
+    <h2>Contortionist checks itself</h2>
+    <p>One part of Contortionist reads source files. Another draws the results. The two communicate through a report, so the drawing code doesn’t need to know how each language works.</p>
+    <p>If the drawing code starts calling the source analyzer directly, Contortionist flags that dependency even if the diagram looks identical.</p>
+    <a class="arrow" href="guide.html#repository">Check the repository →</a>
   </section>
   <section class="example">
-    <span class="eyebrow">Planned · multiple repositories</span>
+    <span class="eyebrow">Planned / Multiple repositories</span>
     <h2>One design across repositories</h2>
-    <p>What if Checkout, Basket and Pricing ship separately? A future example will compare each repository’s observed dependencies against one shared design and show where a change crosses a service boundary.</p>
-    <p>Today the CLI checks one directory at a time. Remote edges are visualized, not verified.</p>
+    <p>What if Checkout, Basket and Pricing ship separately? A future example will compare their dependencies against a shared design and show which repository introduced a forbidden connection.</p>
+    <p>Today, Contortionist checks one directory at a time. It can show connections between services, but it can’t yet verify them.</p>
   </section>
 </main>
-<footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>
+<footer><span>Contortionist</span><a href="what/">What is Contortionist? →</a></footer>
 </body>
 </html>

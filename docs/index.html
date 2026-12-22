@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contortionist — Architecture conformance</title>
-  <meta name="description" content="Define module boundaries in LikeC4. Generate code and catch undeclared dependencies.">
+  <title>Contortionist — Keep code aligned with its design</title>
+  <meta name="description" content="Contortionist turns software architecture into rules that guide new code and catch changes that cross module boundaries.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="diagram.js"></script>
@@ -12,52 +12,48 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="guide.html">Guide</a><a href="examples.html">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html">Examples</a><a href="guide.html">Guide</a></nav>
 </header>
 <main>
   <section class="intro">
-    <h1>Enforce module<br>boundaries.</h1>
+    <h1>Keep code aligned<br>with its design.</h1>
     <div class="lead">
-      <p>Specify allowed calls in LikeC4. Generate the modules and verify that the code follows the diagram.</p>
-      <a class="arrow" href="guide.html">Read the walkthrough <span aria-hidden="true">→</span></a>
+      <p>Contortionist turns your architecture into rules. It generates the starting code and flags changes that cross module boundaries.</p>
+      <a class="arrow primary" href="what/">What is Contortionist? <span aria-hidden="true">→</span></a>
     </div>
   </section>
-  <section class="demo" aria-label="Interactive checkout example">
+  <section class="demo" id="checkout" aria-label="Interactive checkout example">
     <div class="toolbar">
-      <h2><span>01</span> Checkout / JavaScript</h2>
-      <label class="view-picker">LikeC4
-        <select id="mode" aria-label="LikeC4 view" disabled>
-          <option value="desired">Desired</option>
-          <option value="observed">Observed</option>
-          <option value="diff" selected>Diff</option>
+      <h2><span>01</span> A shortcut at checkout</h2>
+      <label class="view-picker">View
+        <select id="mode" aria-label="Diagram view" disabled>
+          <option value="desired">Design</option>
+          <option value="observed">Code</option>
+          <option value="diff" selected>Differences</option>
         </select>
       </label>
       <label class="switch"><input id="bypass" type="checkbox" role="switch" disabled>Bypass Basket</label>
     </div>
     <div class="workbench">
-      <div class="scene" id="scene" aria-label="LikeC4 checkout report">Loading LikeC4…</div>
-      <div class="source">
+      <div class="scene" id="scene" aria-label="Checkout dependencies">Checkout calls Basket, which calls Pricing.</div>
+      <div class="comparison">
         <div>
-          <h3>architecture.c4</h3>
-          <pre><code>Checkout <b>-[calls]-&gt;</b> Basket
-Basket <b>-[calls]-&gt;</b> Pricing</code></pre>
+          <h3>The rule</h3>
+          <p>Only Basket can ask Pricing for a price. Checkout must go through Basket.</p>
         </div>
         <div>
-          <h3>Checkout.js</h3>
-          <pre><code><b>import</b> { run as <span id="binding">run_Basket</span> }
-  <b>from</b> <span id="dependency">'./Basket.js'</span>;</code></pre>
+          <h3 id="verdict">Matches the design</h3>
+          <p id="explanation">Checkout asks Basket for the subtotal, then adds $5 for shipping.</p>
         </div>
       </div>
     </div>
     <div class="controls">
       <button id="run" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1 11 7 1 13Z"/></svg>Run checkout</button>
       <output id="status" aria-live="polite"></output>
-      <a id="report" href="normal.c4" download>Download .c4</a>
     </div>
   </section>
-  <noscript>Open the <a href="guide.html">step-by-step guide</a> for a non-interactive version.</noscript>
-  <p class="note">Bypass Basket to see the forbidden call in the diff. Select the diagram to explore it in LikeC4.</p>
+  <p class="note">Try both paths. The total stays at $41, but only one path respects the rule.</p>
 </main>
-<footer><span>Contortionist</span><a href="guide.html#verify">How verification works <span aria-hidden="true">→</span></a></footer>
+<footer><span>Contortionist</span><a href="what/">Why boundaries matter <span aria-hidden="true">→</span></a></footer>
 </body>
 </html>

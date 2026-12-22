@@ -25,7 +25,7 @@ header a, footer a, .arrow { text-decoration: none; }
 .brand img { width: 30px; height: 30px; }
 .brand:hover { text-decoration: none; }
 nav { gap: 36px; }
-nav a, footer, .eyebrow, .toolbar h2, .source h3 { font: 500 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+nav a, footer, .eyebrow, .toolbar h2, .comparison h3 { font: 500 12px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 nav a { color: var(--ink); font-size: 13px; }
 nav a[aria-current] { color: var(--green); text-decoration: underline 2px; }
 footer { margin: 86px 0 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--gray); }
@@ -39,7 +39,11 @@ h1 em { font-style: normal; color: var(--green); }
 .arrow:hover { text-decoration: none; color: var(--ink); }
 .arrow span { font-size: 20px; line-height: 1; }
 
-/* The drawing and source excerpts share one ruled frame. */
+.primary { background: var(--green); border: 0; color: white; padding: 12px 18px; }
+.primary:hover { background: #0e392a; color: white; }
+.intro h1 { font-size: clamp(42px, 5.8vw, 74px); }
+
+/* The example pairs the design rule with the result for the selected path. */
 .demo { border: 1px solid #86938b; background: #fdfefc; }
 .toolbar { border-bottom: 1px solid var(--line); padding: 0 22px; min-height: 50px; }
 .toolbar h2 { font-weight: 600; }
@@ -49,17 +53,15 @@ h1 em { font-style: normal; color: var(--green); }
 .switch input:checked { background: var(--warn); border-color: var(--warn); box-shadow: inset 0 0 0 3px white; }
 .workbench { display: grid; grid-template-columns: 61% 1fr; }
 .scene { height: 280px; min-width: 0; background: #f0f3ef; }
-.view-picker, .view-picker select, #report { font: 13px var(--mono); color: var(--green); }
+.view-picker, .view-picker select { font: 13px var(--mono); color: var(--green); }
 .view-picker { margin-left: auto; margin-right: 26px; }
 .view-picker select { padding: 4px; border: 1px solid var(--line); background: white; }
-#report { margin-left: auto; }
-.source { display: grid; border-left: 1px solid var(--line); }
-.source > div { display: grid; align-content: center; padding: 23px 9%; }
-.source > div + div { border-top: 1px solid var(--line); }
-.source h3 { color: var(--gray); text-transform: none; letter-spacing: 0; margin-bottom: 10px; font-size: 13px; }
-.source code { font-size: clamp(13px, 1.3vw, 15px); color: var(--ink); }
-.source b, .source span { color: var(--green); }
-.bypassed .source span { background: #fae9e2; color: var(--warn); }
+.comparison { display: grid; border-left: 1px solid var(--line); }
+.comparison > div { display: grid; align-content: center; padding: 18px 8%; }
+.comparison > div + div { border-top: 1px solid var(--line); }
+.comparison h3 { margin-bottom: 8px; color: var(--gray); }
+#verdict { font-weight: 600; color: var(--green); }
+.bypassed #verdict { color: var(--warn); }
 .controls { border-top: 1px solid var(--line); gap: 24px; padding: 16px 22px; }
 button { font: 550 15px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--green); color: white; border: 0; padding: 11px 18px; gap: 10px; cursor: pointer; white-space: nowrap; }
 button:hover { background: #0e392a; }
@@ -79,6 +81,10 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
 .article pre { overflow: auto; padding: 18px 22px; margin: 14px 0 20px; border-left: 2px solid var(--green); background: #edf1ec; }
 .article pre code { display: block; width: max-content; }
 .article .scene { height: 220px; margin: 26px 0; border: 1px solid var(--line); }
+.process { padding: 0; list-style: none; counter-reset: steps; }
+.process li { position: relative; border-top: 1px solid var(--line); padding: 18px 0 18px 46px; color: var(--gray); }
+.process li::before { counter-increment: steps; content: counter(steps, decimal-leading-zero); position: absolute; left: 0; font: 14px/1.8 var(--mono); color: var(--green); }
+.process strong { color: var(--ink); }
 .eyebrow { color: var(--green); }
 .example { border-top: 1px solid var(--line); padding: 28px 0 36px; }
 .example h2 { margin-top: 10px; }
@@ -86,17 +92,17 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
   body { padding: 0 26px; }
   .intro { grid-template-columns: 57% 1fr; }
   .lead p { font-size: 17px; }
-  .source > div { padding: 20px; }
-  .scene { height: 250px; }
+  .comparison > div { padding: 16px; font-size: 15px; }
+  .scene { height: auto; min-height: 250px; }
 }
 @media (max-width: 760px) {
   .intro { display: block; margin: 44px 0 30px; }
   .lead { margin-top: 20px; max-width: 510px; }
   .arrow { margin-top: 14px; }
   .workbench { display: block; }
-  .scene { height: 230px; }
-  .source { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: 1fr 1fr; }
-  .source > div + div { border-top: 0; border-left: 1px solid var(--line); }
+  .scene { height: 230px; min-height: 0; }
+  .comparison { border-left: 0; border-top: 1px solid var(--line); grid-template-columns: 1fr 1fr; }
+  .comparison > div + div { border-top: 0; border-left: 1px solid var(--line); }
   .controls { padding: 14px; gap: 16px; }
   nav { gap: 20px; }
   output { font-size: 13px; }
@@ -109,7 +115,7 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
   nav { gap: 14px; }
   nav a, footer { font-size: 11px; }
   .intro, .article { margin-top: 36px; }
-  h1 { font-size: clamp(39px, 11vw, 56px); }
+  .intro h1 { font-size: clamp(32px, 10vw, 56px); }
   .toolbar { padding: 0 12px; }
   .toolbar h2, .switch { font-size: 11px; letter-spacing: 0; }
   .toolbar h2 span { display: none; }
@@ -118,12 +124,11 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
   .toolbar h2 { width: 100%; }
   .view-picker { margin: 0; }
   .scene, .article .scene { height: 190px; }
-  .source { display: block; }
-  .source > div { padding: 14px; }
-  .source > div + div { border: 0; border-top: 1px solid var(--line); }
-  .source h3 { margin-bottom: 4px; font-size: 12px; }
+  .comparison { display: block; }
+  .comparison > div { padding: 14px; }
+  .comparison > div + div { border: 0; border-top: 1px solid var(--line); }
+  .comparison h3 { margin-bottom: 4px; }
   .controls { align-items: start; flex-direction: column; gap: 12px; }
-  #report { margin: 0; }
   footer { margin-top: 52px; }
   .article pre { padding: 14px; }
 }

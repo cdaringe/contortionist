@@ -4,7 +4,7 @@ let recording;
 
 export function instrument(name, implementation) {
   return x => {
-    recording?.push({ name, message: `${name}.run(${x})` });
+    recording?.push({ name, message: `${name} receives ${x} items` });
     const value = implementation(x);
     recording?.push({ name, message: `${name} returns $${value}` });
     return value;

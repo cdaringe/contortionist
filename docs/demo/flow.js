@@ -10,10 +10,11 @@ export function setup(render, capture) {
   const count = 3;
 
   function update() {
-    const target = bypass.checked ? 'Pricing' : 'Basket';
-    document.querySelector('#binding').textContent = `run_${target}`;
-    document.querySelector('#dependency').textContent = `'./${target}.js'`;
-    document.querySelector('#report').href = bypass.checked ? 'bypass.c4' : 'normal.c4';
+    document.querySelector('#verdict').textContent = bypass.checked
+      ? 'Breaks the rule' : 'Matches the design';
+    document.querySelector('#explanation').textContent = bypass.checked
+      ? 'Checkout asks Pricing directly. Any discount applied by Basket would be skipped.'
+      : 'Checkout asks Basket for the subtotal, then adds $5 for shipping.';
     document.querySelector('.demo').classList.toggle('bypassed', bypass.checked);
     status.textContent = bypass.checked
       ? 'Forbidden call: Checkout → Pricing'

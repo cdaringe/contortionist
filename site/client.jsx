@@ -19,14 +19,15 @@ function Trace({ active }) {
 }
 
 const root = createRoot(document.getElementById('scene'));
+const interactive = Boolean(document.getElementById('run'));
 function render(direct, mode, active) {
   const View = direct ? Bypass : Normal;
   root.render(
     <View key={mode} viewId={`site_${mode}`} colorScheme="light" background="transparent"
-      keepAspectRatio={false} fitViewPadding="12px" browser={{ controls: true }}>
+      keepAspectRatio={false} fitViewPadding="12px" browser={interactive ? false : { controls: true }}>
       <Trace active={active} />
     </View>
   );
 }
-if (document.getElementById('run')) setup(render, capture);
+if (interactive) setup(render, capture);
 else render(false, 'desired');

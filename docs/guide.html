@@ -11,13 +11,14 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="guide.html" aria-current="page">Guide</a><a href="examples.html">Examples</a><a href="https://github.com/cdaringe/contortionist">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main"><a href="what/">What</a><a href="examples.html">Examples</a><a href="guide.html" aria-current="page">Guide</a></nav>
 </header>
 <main class="article">
   <h1>One checkout, <em>two paths.</em></h1>
   <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one respects the boundary around Pricing.</p>
   <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Basket, which calls Pricing.</div>
   <p>The <a href="./">interactive diagram</a> combines two kinds of evidence. At build time, the Rust CLI checks the source and LikeC4 renders the dependency graph. When you run checkout, the browser records the calls and returns, then highlights them on that graph. An imported module can appear in the graph without ever lighting up.</p>
+  <p>Select the diagram to explore it in LikeC4, or download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
   <h2>1. Define the allowed calls</h2>
   <p>Start with Rust 1.90+, Node.js 22.12+ and a POSIX shell. Build the CLI from a checkout of <a href="https://github.com/cdaringe/contortionist">Contortionist</a>. Keep the build and the new example in separate temporary directories. Every file in the example counts.</p>
   <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
@@ -80,6 +81,11 @@ missing dependency Checkout -&gt; Basket</code></pre>
 npx --yes likec4@1.62.0 start "$views"</code></pre>
   <p>Open the local URL printed by LikeC4. <strong>Desired</strong> shows the original arrows. <strong>Observed</strong> shows the imports, including Basket’s unused path to Pricing. <strong>Diff</strong> labels the missing and forbidden edges. Restore the original Checkout to make verification pass again.</p>
   <p>This example uses a restricted source profile. For arbitrary handwritten code, a file digest can detect changes but cannot prove the absence of side effects. Strict verification reports that gap rather than passing it.</p>
+  <h2 id="repository">Check Contortionist itself</h2>
+  <p>In a clean checkout of the Contortionist repository, inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">architecture model</a> and run the structural check:</p>
+  <pre><code>export CARGO_TARGET_DIR="$(mktemp -d)"
+cargo run --locked -- check .</code></pre>
+  <p>The renderer can read the verification report, but it must not call the source analyzer directly. Compare the observed dependencies with the declared ones. The structural check can pass with coverage warnings even when strict verification is inconclusive.</p>
   <a class="arrow" href="examples.html">Explore examples <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>
