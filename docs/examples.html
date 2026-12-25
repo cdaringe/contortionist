@@ -14,11 +14,11 @@
 </header>
 <main class="article">
   <h1>Examples</h1>
-  <p class="dek">See how a design decision shapes the code you build and the changes you can make later.</p>
+  <p class="dek">Try a checkout in your browser, inspect Contortionist’s own architecture, or download a model to compare local calls with requests between services.</p>
   <section class="example">
     <span class="eyebrow">01 / Assigning responsibility</span>
-    <h2>Who sets the order subtotal?</h2>
-    <p>Give Cart responsibility for the subtotal. Compare two implementations that charge the same amount today but respond differently to the next discount.</p>
+    <h2>Two ways to calculate the same total</h2>
+    <p>An online store shows a subtotal in the shopping cart. At checkout, should the store use that subtotal or look up the prices again? Run both versions and see why the difference matters when the store introduces discounts.</p>
     <a class="arrow" href="./#checkout">Compare the paths →</a>
   </section>
   <section class="example">
@@ -30,15 +30,15 @@
   </section>
   <section class="example">
     <span class="eyebrow">03 / Intra-system</span>
-    <h2>Calculate a price inside Store</h2>
-    <p>In Rust, checkout calls quote, which calls subtotal. They all belong to Store. Change the first call to jump straight to subtotal and verification fails.</p>
+    <h2>Calculate a price within one system</h2>
+    <p>In the Rust model, three modules belong to a single system called Store. The <code>checkout</code> module calls <code>quote</code>, which calls <code>subtotal</code>. If checkout skips the quote and calls subtotal directly, verification fails.</p>
     <p>The mixed version puts five independent paths in Store: a JavaScript kiosk, TypeScript checkout, Java orders, Rust quotes and Bend offers. Each calls a helper in its own language. All five local paths can be verified.</p>
     <p>Download the model: <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/intra-mixed.c4.example" download="architecture.c4">Five languages</a></p>
   </section>
   <section class="example">
     <span class="eyebrow">04 / Inter-system</span>
-    <h2>Move quotes into Pricing</h2>
-    <p>Checkout now needs a price from a different system. Even with Rust on both sides, Store can no longer import quote directly. The model marks that link as <code>remote</code>.</p>
+    <h2>Request a price from another system</h2>
+    <p>Move <code>quote</code> and <code>subtotal</code> into a separate system called Pricing. The Store system must now request a quote from Pricing instead of importing <code>quote</code> directly. The model marks that link as <code>remote</code>, even when both systems use Rust.</p>
     <p>In the mixed version, TypeScript checkout contacts Java orders within Store. Orders then contacts the Rust quote service in Pricing. Both links cross processes, but only the second crosses systems.</p>
     <p>Download the model: <a href="examples/inter-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/inter-mixed.c4.example" download="architecture.c4">Five languages</a></p>
   </section>

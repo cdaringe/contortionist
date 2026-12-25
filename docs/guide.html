@@ -15,7 +15,8 @@
 </header>
 <main class="article">
   <h1>One checkout, <em>two paths.</em></h1>
-  <p class="dek">Three items cost $41 with shipping. Two implementations give that answer. Only one gets the subtotal from Cart.</p>
+  <p class="dek">In this tutorial you’ll generate three TypeScript modules for an online store, add the price and shipping calculations, then introduce a shortcut that fails verification without changing the order total.</p>
+  <p>The store sells items for $12 each. Pricing multiplies the item count by $12. Cart returns that subtotal to Checkout, which adds $5 for shipping. For three items the total is $41.</p>
   <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Cart, which calls Pricing.</div>
   <p><a href="./#checkout">Run both paths in your browser</a> or follow along with the <a href="https://github.com/cdaringe/contortionist#install-the-cli">installed Contortionist CLI</a>. You don’t need a copy of this repository.</p>
   <h2>1. Define the allowed calls</h2>
@@ -55,7 +56,7 @@ export function run(x: number): number { return run_Pricing(x); }
   <pre><code id="Checkout">import { run as run_Cart } from './Cart.js';
 export function run(x: number): number { return (run_Cart(x) + 5); }
 </code></pre>
-  <h2 id="verify">3. Verify the design</h2>
+  <h2 id="verify">3. Verify the code against the design</h2>
   <pre><code>contortionist verify .</code></pre>
   <p>Expect <strong>3 files, 2 observed dependencies</strong>. The CLI checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t run checkout or prove the price is right: changing 12 to 13 would still fit the architecture.</p>
   <h2>4. Take a shortcut</h2>
@@ -69,7 +70,7 @@ missing dependency Checkout -&gt; Cart</code></pre>
   <h2>5. See the difference</h2>
   <p>Leave the shortcut in place. Export the report outside the example so it won’t be mistaken for an undeclared file.</p>
   <pre><code>contortionist view . &gt; ../checkout-report.c4</code></pre>
-  <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the rendered diff</a>. Restore the original Checkout to make verification pass again.</p>
+  <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the rendered diff</a>. Restore the original <code>Checkout.ts</code> from step 2 and run <code>contortionist verify .</code> again. You should see the same two dependencies as in step 3.</p>
   <p>Download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
   <h2 id="repository">Check Contortionist itself</h2>
   <p>In a clean checkout of the Contortionist repository, inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">architecture model</a> and run the structural check:</p>

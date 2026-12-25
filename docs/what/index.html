@@ -15,19 +15,19 @@
 </header>
 <main class="article">
   <h1>What is Contortionist?</h1>
-  <p class="dek">Contortionist is a way to build software from its architecture. You describe the system you want, use that design to generate a starting implementation, and see how the two evolve together.</p>
+  <p class="dek">Contortionist is a command-line tool for designing software before you implement it. It generates modules from your design and shows where the code departs from it.</p>
   <h2>What do you want to control?</h2>
   <p><strong>Product requirements</strong> describe what people should be able to do. <strong>Architecture</strong> describes how the system delivers it: which parts exist, what each is responsible for, and how they work together.</p>
   <p>You can hand implementation to a teammate or a coding agent and still make both sets of decisions yourself. Contortionist focuses on the architecture. The design lives separately from the code, so you can propose a different structure before anyone implements it.</p>
   <h2>One requirement, two designs</h2>
-  <p>Suppose the store needs a 10% discount on merchandise, with shipping charged in full. You could put the calculation in Checkout. Or you could make Cart responsible for the discounted subtotal and leave Checkout responsible for shipping.</p>
+  <p>Suppose an online store offers 10% off merchandise but still charges full price for shipping. You could calculate the discount on the checkout screen. Or the shopping cart could calculate the discounted subtotal and pass it to checkout, which adds shipping.</p>
   <p>Both designs can charge the right amount. But if the store also shows a running total while people shop, the second design gives both screens one place to get the same answer. That’s an architectural decision the requirement alone doesn’t settle.</p>
-  <a class="arrow" href="../#checkout">See what happens when Checkout skips Cart <span aria-hidden="true">→</span></a>
+  <a class="arrow" href="../#checkout">See what happens when checkout skips the cart <span aria-hidden="true">→</span></a>
   <h2>What changes as the store grows?</h2>
   <p>If several products need the same discounts, you might introduce a shared Promotions module. Change the design first, then use the new connections to guide implementation and review the result.</p>
   <h2>What can you use today?</h2>
   <p>Contortionist generates small, connected modules and compares their source structure with the design. Strict verification covers generated modules with a limited range of handwritten expressions. For general code, it can flag structural changes and report gaps in coverage.</p>
-  <p>You still need separate checks for product behavior. The architecture can say that Checkout must get its subtotal from Cart. It can’t tell you whether Cart calculated 10% correctly.</p>
+  <p>You still need separate checks for product behavior. The architecture can require the checkout module to call the cart module. A test with sample prices can tell you whether the discount actually comes to 10%.</p>
   <a class="arrow primary" href="../how-it-works/">See how it works <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>

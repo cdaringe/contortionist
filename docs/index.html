@@ -24,7 +24,7 @@
   </section>
   <section class="demo" id="checkout" aria-label="Interactive checkout example">
     <div class="toolbar">
-      <h2><span>01</span> Who owns the subtotal?</h2>
+      <h2><span>01</span> How checkout gets the price</h2>
       <label class="view-picker">View
         <select id="mode" aria-label="Diagram view" disabled>
           <option value="desired">Design</option>
@@ -39,7 +39,7 @@
       <div class="comparison">
         <div>
           <h3>Design decision</h3>
-          <p>Cart owns the subtotal. Discounts can change there without changing Checkout.</p>
+          <p>A discount shown in the shopping cart should carry through to checkout. Checkout uses the subtotal from Cart instead of calculating it again.</p>
         </div>
         <div>
           <h3 id="verdict">Uses the subtotal</h3>
@@ -52,7 +52,7 @@
       <output id="status" aria-live="polite"></output>
     </div>
   </section>
-  <p class="note">Try both paths. Both charge $41 today. Which one will still work when Cart starts applying discounts? <a href="how-it-works/">See how the check works →</a></p>
+  <p class="note">Run checkout, then select <strong>Bypass Cart</strong> and run it again. Both paths charge $41 today, but the shortcut would miss a discount applied by Cart. <a href="how-it-works/">See how the check works →</a></p>
 </main>
 <footer><a href="https://github.com/cdaringe/contortionist">Contortionist on GitHub</a><a href="what/">Architecture-driven development <span aria-hidden="true">→</span></a></footer>
 </body>

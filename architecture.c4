@@ -132,31 +132,31 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '7b145cb265e86d05536ea08d15d57b3270a3c231f640513625252fbbd6d45e3b'
+      reviewed 'e9e4080e169f71d8c93de004059dfd6b0f6d7d4bdc07a81125c15e01e7993c5d'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed 'd7d6cfda0179025313de77a1f4ad3290e9e962770343cd81e569f51570d435bf'
+      reviewed '4a4fedfd348bdb273b2d47830f5258e1aea23dbb984b344cd94e9cfe66621a81'
     }
   }
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'fdda902df5271c76fb08c3910c47f47ebf92c74e918d1ccd5026cc6b40d74638'
+      reviewed '3fb2730b172dea2144bcca75cb5dcd6583d4e4b2da8622897ea57779b489dee0'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed 'b15dee76ad49c4234d2d454590d9c9189bf2e4920b4228a73603ce84f77d71ea'
+      reviewed '3d9481003ba7bd069f9e426aac3dfc114b2bd98c97ae2a20c9c2af2f8a92e3eb'
     }
   }
   examples = asset 'Examples' {
     metadata {
       path 'docs/examples.html'
-      reviewed '158e0f4fe80d45f965bdaff16f4c895ce5a6c450d90bcb4d5d0700902550f544'
+      reviewed '633d3d2bbbf97dbdcd727f496e6de9f282f994d8b68726e0b330c39e70992edd'
     }
   }
   stylesheet = asset 'Site styles' {
