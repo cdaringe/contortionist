@@ -15,7 +15,9 @@ fn label(text: &str) -> String {
 }
 
 pub fn render(model: &Model, r: &Report) -> String {
-    let mut out = String::from("specification {\n element graph\n element component\n}\nmodel {\n");
+    let mut out = String::from(
+        "specification {\n color orange #e87500\n element graph\n element component\n}\nmodel {\n",
+    );
     for mode in ["desired", "observed", "diff"] {
         writeln!(out, "  {mode}Graph = graph '{mode}' {{").unwrap();
         for (i, (id, node)) in model.nodes.iter().enumerate() {
@@ -72,18 +74,18 @@ pub fn render(model: &Model, r: &Report) -> String {
                 .unwrap();
                 format!("u{i}")
             };
-            let title = if !desired {
-                "FORBIDDEN"
+            let (title, style) = if !desired {
+                ("FORBIDDEN", " { style { color red } }")
             } else if !actual && mode == "diff" {
-                "MISSING"
+                ("MISSING", " { style { color orange } }")
             } else if model.nodes[b].operation != "run"
                 && (mode == "desired" || !r.invalid.contains(a))
             {
-                &model.nodes[b].operation
+                (model.nodes[b].operation.as_str(), "")
             } else {
-                "calls"
+                ("calls", "")
             };
-            writeln!(out, "    n{source} -> {dest} '{title}'").unwrap();
+            writeln!(out, "    n{source} -> {dest} '{title}'{style}").unwrap();
         }
         if mode != "observed" {
             for (a, b) in &model.remote {

@@ -38,6 +38,8 @@ fn documented_cli() {
     let usage = run(dir.path(), "--help", true);
     for page in [GUIDE, EXAMPLES, HOW] {
         assert!(!page.contains("cargo "));
+    }
+    for page in [GUIDE, EXAMPLES] {
         for command in ["generate", "check", "verify", "view"] {
             let invocation = format!("contortionist {command}");
             assert!(usage.contains(&invocation) && page.contains(&invocation));
@@ -54,9 +56,8 @@ fn guide_walkthrough() {
     let checkout = root.join("Checkout.ts");
     assert_eq!(
         fs::read_to_string(&checkout).unwrap(),
-        snippet(HOW, "generated-checkout")
+        snippet(GUIDE, "generated-checkout")
     );
-    assert_eq!(snippet(HOW, "direct-pricing"), snippet(GUIDE, "shortcut"));
     for name in ["Checkout", "Cart", "Pricing", "shortcut"] {
         let file = format!("{}/docs/demo/{name}.ts", env!("CARGO_MANIFEST_DIR"));
         let source = snippet(GUIDE, name);
@@ -69,9 +70,9 @@ fn guide_walkthrough() {
             let path = root.join(format!("{name}.ts"));
             let generated = fs::read_to_string(&path).unwrap();
             let edited = match name {
-                "Pricing" => generated.replace("return x;", &snippet(HOW, "unit-price")),
+                "Pricing" => generated.replace("return x;", &snippet(GUIDE, "unit-price")),
                 "Checkout" => {
-                    generated.replace("return Cart.subtotal(x);", &snippet(HOW, "shipping"))
+                    generated.replace("return Cart.subtotal(x);", &snippet(GUIDE, "shipping"))
                 }
                 _ => generated,
             };
@@ -88,7 +89,7 @@ fn guide_walkthrough() {
     fs::write(&checkout, original.replace("+ 5", "+ 7")).unwrap();
     run(root, "verify", true);
     let replace_return = |id| {
-        let source = original.replace("return (Cart.subtotal(x) + 5);", &snippet(HOW, id));
+        let source = original.replace(&snippet(GUIDE, "shipping"), &snippet(GUIDE, id));
         assert_ne!(source, original);
         fs::write(&checkout, source).unwrap();
     };
@@ -96,9 +97,6 @@ fn guide_walkthrough() {
     assert!(
         run(root, "verify", false).contains("Checkout.ts:3: missing required call Cart.subtotal")
     );
-    // Document the current limit: checking for a call does not prove data flow.
-    replace_return("ignored-result");
-    run(root, "verify", true);
     fs::write(&checkout, snippet(GUIDE, "shortcut")).unwrap();
     let error = run(root, "verify", false);
     assert!(error.contains("missing dependency Checkout -> Cart"));
@@ -107,7 +105,25 @@ fn guide_walkthrough() {
         "{error}"
     );
     let views = run(root, "view", true);
-    assert!(views.contains("FORBIDDEN") && views.contains("MISSING"));
+    assert!(views.contains("color orange #e87500"));
+    let forbidden = "'FORBIDDEN' { style { color red } }";
+    let missing = "'MISSING' { style { color orange } }";
+    assert_eq!(views.matches(forbidden).count(), 2); // observed and diff
+    assert_eq!(views.matches(missing).count(), 1); // diff only
+
+    fs::write(&checkout, &original).unwrap();
+    let model = snippet(GUIDE, "spec").replace(
+        "metadata { operation 'subtotal' }",
+        &snippet(GUIDE, "discount-rule"),
+    );
+    fs::write(root.join("architecture.c4"), model).unwrap();
+    let cart =
+        snippet(GUIDE, "Cart").replace("return Pricing.cost(x);", &snippet(GUIDE, "discount"));
+    fs::write(root.join("Cart.ts"), cart).unwrap();
+    run(root, "verify", true);
+    // A required call can still have no effect on the discounted total.
+    replace_return("ignored-result");
+    run(root, "verify", true);
 }
 
 #[test]
@@ -123,7 +139,7 @@ fn rust_checkout() {
     let checkout = root.join("checkout.rs");
     assert_eq!(
         fs::read_to_string(&checkout).unwrap(),
-        snippet(HOW, "generated-rust")
+        snippet(GUIDE, "generated-rust")
     );
     let pricing = root.join("pricing.rs");
     let cost = fs::read_to_string(&pricing)

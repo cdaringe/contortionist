@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="Try a checkout shortcut that passes a price test but skips the shopping cart. See how Contortionist catches it and what you still need to test.">
+  <meta name="description" content="How Contortionist turns an architecture into source code, checks later edits against the same rules, and distinguishes a missing call from a gap in verification.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
-  <script type="module" src="../diagram.js"></script>
 </head>
 <body>
 <header>
@@ -16,118 +15,38 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">You’re reviewing a change to an online store. A teammate asks, “Checkout asks Cart for a subtotal, and Cart just asks Pricing. Why not call Pricing directly?”</p>
-  <p>It looks safe. Three $12 items plus $5 shipping come to <strong>$41</strong> either way. The test for the order total passes.</p>
-  <p>But next week you’re adding a $6 discount in Cart. The cart will show $30. If Checkout skips Cart, the customer will still pay $41 instead of $35.</p>
-  <p>You can catch that change today. Tell Contortionist that <strong>Checkout must call Cart</strong>, then ask it to check the code. Here’s how to try it.</p>
+  <p class="dek">Contortionist uses the same design twice: once to write the code that connects your modules, and again to check those connections after someone edits the code.</p>
 
-  <h2>1. Write down the rule</h2>
-  <p><a href="https://github.com/cdaringe/contortionist#install-the-cli">Install Contortionist</a> and create an empty folder called <code>store</code>. Save the <a href="../examples/checkout.c4.example" download="architecture.c4">checkout example</a> there as <code>architecture.c4</code>. Open it and look for these two lines:</p>
-  <pre><code>Checkout -[calls]-&gt; Cart
-Cart -[calls]-&gt; Pricing</code></pre>
-  <p>Each arrow means “must call.” Checkout must call Cart. Cart must call Pricing. Any other call between these three files is off limits.</p>
-  <p>Open a terminal in that folder and run:</p>
-  <pre><code>contortionist generate .</code></pre>
-  <p>You’ll get three files: <code>Checkout.ts</code>, <code>Cart.ts</code> and <code>Pricing.ts</code>. Open <code>Checkout.ts</code> to see what the first arrow became:</p>
-  <pre><code id="generated-checkout">import * as Cart from './Cart.ts';
-export function total(x: number): number {
-  return Cart.subtotal(x);
-}
-</code></pre>
-  <p>Line 1 makes Cart available. Line 3 actually asks Cart for the subtotal. Here, <code>x</code> is the number of items.</p>
-  <details class="verification">
-    <summary>Where did the function names come from?</summary>
-    <p>Look for <code>operation</code> in <a href="../guide.html#spec">the full file</a>. Checkout declares <code>operation 'total'</code> and Cart declares <code>operation 'subtotal'</code>. Contortionist uses those names when it writes the function and the call.</p>
-    <p>In the <a href="../guide.html#rust">Rust example</a>, the same rule produces this function in <code>checkout.rs</code>:</p>
-    <pre><code id="generated-rust">pub fn total(x: u32) -&gt; u32 {
-    crate::cart::subtotal(x)
-}
-</code></pre>
-  </details>
+  <h2>Where the rules come from</h2>
+  <p>The design lives in <code>architecture.c4</code>, separately from the implementation. It names the modules, the functions they provide and the calls between them. That separation matters: if someone deletes a call, the rule requiring it is still there.</p>
+  <p>For example, suppose an online store applies discounts in the shopping cart. Checkout needs to ask the cart for the subtotal rather than look up prices itself. In the design, that decision looks like this:</p>
+  <pre><code>Checkout -[calls]-&gt; Cart</code></pre>
+  <p>This arrow means <strong>Checkout must call Cart</strong>. If Cart in turn calls Pricing, that doesn’t give Checkout permission to call Pricing. Each direct call needs its own arrow.</p>
 
-  <h2 id="business-logic">2. Set the price and add shipping</h2>
-  <p>Contortionist doesn’t know what you charge. You write the calculations directly in the two files marked <code>body 'arithmetic'</code> in <code>architecture.c4</code>. Change only the calculation after <code>return</code>.</p>
-  <p>In <strong>Pricing.ts</strong>, replace <code>return x;</code> with the price of the items:</p>
-  <pre><code id="unit-price">return (x * 12);</code></pre>
-  <p>Leave <strong>Cart.ts</strong> alone. Its <code>subtotal</code> function already returns the price it gets from Pricing. For three items, that’s $36.</p>
-  <p>In <strong>Checkout.ts</strong>, change line 3 to add $5 for shipping:</p>
-  <pre><code id="shipping">return (Cart.subtotal(x) + 5);</code></pre>
-  <p>Save both files. Keep the indentation and the final newline. Now check your work:</p>
-  <pre><code>contortionist verify .</code></pre>
-  <p>You should see:</p>
-  <pre><code>verify: 3 files, 2 observed dependencies</code></pre>
-  <p>Those two dependencies are the arrows you wrote down. Contortionist found both connections in the source. It didn’t run the code or check the $41 total.</p>
-  <p>If you run <code>contortionist generate .</code> again, it keeps both edits. If an edit breaks a rule, it reports the problem instead of overwriting your work.</p>
+  <h2 id="business-logic">What the generator writes and what you write</h2>
+  <p><code>contortionist generate</code> translates each module into a source file with one function. The module’s <code>operation</code> gives the function its name. The arrows tell the generator which functions to call and which imports to write.</p>
+  <p>The design decides <em>where the subtotal comes from</em>. The developer decides <em>what to charge</em>. For instance, the generator might write <code>return Cart.subtotal(x);</code> in TypeScript. A developer can add shipping by changing that line to <code>return (Cart.subtotal(x) + 5);</code>.</p>
+  <p>The design controls how much of the file is open to edits. By default the whole file is fixed. With <code>body 'arithmetic'</code>, only the calculation can change. Generating again preserves permitted edits and refuses to overwrite conflicting ones.</p>
 
-  <details class="verification">
-    <summary>How do I run the code and see the total?</summary>
-    <p>With Node.js 24 or newer, save this as <code>total.mts</code> next to the <code>store</code> folder, not inside it:</p>
-    <pre><code id="run-total">import { total } from './store/Checkout.ts';
-console.log(total(3));</code></pre>
-    <p>From inside <code>store</code>, run:</p>
-    <pre><code>node ../total.mts</code></pre>
-    <p>You should see <code>41</code>. Run this command after each change to compare what the code charges with what Contortionist reports.</p>
-  </details>
+  <h2 id="verification">How an edit gets checked</h2>
+  <p>Generation alone doesn’t prevent later changes. Enforcement happens when <code>contortionist verify</code> compares the current design with the files on disk. A team can make that comparison a required check before merging.</p>
+  <p><strong>Which files exist?</strong> Contortionist compares the files it finds with the files the design declares. An extra implementation in a new file fails this check, even if Git ignores it. The search covers the chosen directory and its subdirectories, apart from the design file itself and the top-level <code>.git/</code> directory.</p>
+  <p><strong>What changed inside each generated file?</strong> Contortionist recreates the expected source in memory. Outside the part marked editable, the text must match exactly. Adding a second function to an existing file fails here.</p>
+  <p><strong>What does the editable part actually call?</strong> Contortionist parses the whole arithmetic expression. It accepts numbers, the input, arithmetic and calls named in the design. It rejects other calls and reports any required call that’s missing. Keeping the Cart import but replacing the calculation with <code>return (x * 12);</code> therefore fails.</p>
 
-  <h2 id="verification">3. Try skipping Cart</h2>
-  <p>Let’s try your teammate’s suggestion. Replace the contents of <code>Checkout.ts</code> with this version, which asks Pricing for the cost of the items:</p>
-  <pre><code id="direct-pricing">import * as Pricing from './Pricing.ts';
-export function total(x: number): number {
-  return (Pricing.cost(x) + 5);
-}
-</code></pre>
-  <p>Run <code>contortionist verify .</code> again. The total is still $41, but this time the command fails:</p>
-  <pre><code>Checkout.ts:1: implementation outside generated contract
-Checkout.ts:1: forbidden dependency Checkout -&gt; Pricing
-missing dependency Checkout -&gt; Cart
-Error: 3 violations</code></pre>
-  <p>That’s one shortcut, reported three ways. The first message says you changed a line you weren’t allowed to edit: the import. The next two explain what changed. Checkout now imports Pricing (<strong>forbidden</strong>) instead of Cart (<strong>missing</strong>).</p>
-  <p id="diff">Here’s the same change drawn from the report that <code>contortionist view</code> produces. Cart still calls Pricing, but Checkout now goes around Cart.</p>
-  <div class="scene" id="scene" data-variant="bypass" data-view="diff" aria-label="Checkout shortcut diff">Checkout → Cart is missing. Checkout → Pricing is forbidden. Cart → Pricing remains.</div>
-  <p>To fix both errors, restore the Cart import from step 1 and the shipping calculation from step 2. Run <code>contortionist verify .</code> again to confirm it passes.</p>
+  <h2 id="diff">What the diagram shows</h2>
+  <p><code>contortionist view</code> produces a LikeC4 report with three views: the design, the dependencies found in the source, and the difference between them. An orange arrow marked <strong>missing</strong> means the connection appears only in the design. A red arrow marked <strong>forbidden</strong> means it appears only in the code.</p>
+  <p>In TypeScript, the diagram gets its connections from imports. That’s why a diagram can look right even when verification fails: the import is still there, but the function call is gone. <a href="../guide.html#diff">See a report from the guide.</a></p>
 
-  <h2>4. Keep the import but remove the call</h2>
-  <p>Is Contortionist just checking the imports? Leave the Cart import in place, but change line 3 to calculate the total without asking Cart:</p>
-  <pre><code id="missing-call">return ((x * 12) + 5);</code></pre>
-  <p>For TypeScript, the diagram draws arrows from the imports, so it would still show Checkout pointing to Cart. Run <code>contortionist verify .</code> and you’ll see what the diagram misses:</p>
-  <pre><code>Checkout.ts:3: missing required call Cart.subtotal</code></pre>
-  <p>How does it know? Each time you run <code>verify</code>, Contortionist uses <code>architecture.c4</code> to recreate the expected code in memory. It compares that with what you saved, without overwriting your edits.</p>
-  <p>In <code>Checkout.ts</code>, only the calculation on line 3 can change. Contortionist parses that calculation and checks the calls it finds against the arrows in your file. Here it finds multiplication and addition, but no call to <code>Cart.subtotal</code>. That’s why the error points to line 3, even though line 1 is correct.</p>
-  <p>Put <code>return (Cart.subtotal(x) + 5);</code> back before continuing.</p>
+  <h2>When the evidence is incomplete</h2>
+  <p>Contortionist can also inspect handwritten code. For instance, it can flag <a href="../examples.html#api-client">a Rust module making an HTTP request</a> when only the API client has permission to use the network. But recognizing a particular HTTP library doesn’t mean it can spot every possible network request.</p>
+  <p>That distinction explains the two checks. Both fail when they find a violation. If there’s something they can’t establish, such as whether <a href="../examples.html#remote">two services actually communicate</a>, they report it as <strong>inconclusive</strong>. <code>contortionist check</code> can still pass. <code>contortionist verify</code> cannot.</p>
 
-  <h2>What if I write another checkout?</h2>
-  <p><strong>In a new file?</strong> Save a copy of <code>Checkout.ts</code> as <code>OtherCheckout.ts</code> in the same folder. Run <code>contortionist verify .</code> and you’ll get:</p>
-  <pre><code>OtherCheckout.ts: undeclared file</code></pre>
-  <p>Contortionist checks the whole folder against the file list in the design, even files Git ignores. It skips the design file itself and the top-level <code>.git/</code> directory. Delete the copy to get back to a passing check.</p>
-  <p><strong>In the same file?</strong> Adding another function below <code>total</code> fails too. Everything outside the calculation must match the generated file exactly.</p>
-  <p><strong>Outside this folder?</strong> Contortionist won’t see it. Your app could use a different checkout entirely and these three files would still pass. Nothing in this example checks what happens when a shopper taps “Pay.”</p>
-
-  <h2 id="limits">Does the discount reach the customer?</h2>
-  <p>There’s one more way to get the wrong total. This line <strong>passes verification</strong>. Can you spot the problem?</p>
-  <pre><code id="ignored-result">return ((Cart.subtotal(x) * 0) + ((x * 12) + 5));</code></pre>
-  <p>Checkout calls Cart, then multiplies the answer by zero. It works out the price all over again. The call is there, but no discount Cart offers will ever change this total.</p>
-  <p>To catch that mistake, run a test through the checkout screen. Use the same three items, apply the $6 discount and check that the amount charged drops from <strong>$41 to $35</strong>.</p>
-  <details class="verification">
-    <summary>Try the $6 discount in Cart</summary>
-    <p>Start with the working files from step 2. In <code>architecture.c4</code>, change Cart’s metadata to allow arithmetic:</p>
-    <pre><code>metadata { operation 'subtotal' body 'arithmetic' }</code></pre>
-    <p>In <code>Cart.ts</code>, replace <code>return Pricing.cost(x);</code> with:</p>
-    <pre><code id="discount">return (Pricing.cost(x) - 6);</code></pre>
-    <p>Run <code>node ../total.mts</code> from step 2. You should see <code>35</code>. Now replace line 3 of <code>Checkout.ts</code> with the multiply-by-zero version and run it again. You’ll see <code>41</code>. Both versions pass <code>contortionist verify .</code></p>
-  </details>
-  <table class="outcomes">
-    <caption>Which check catches each mistake?</caption>
-    <thead><tr><th scope="col">Change to Checkout</th><th scope="col">Verify the calls</th><th scope="col">Test the discounted order</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Ask Cart, add $5</th><td>Pass</td><td>Pass · $35</td></tr>
-      <tr><th scope="row">Ask Pricing instead</th><td class="failed">Fail</td><td class="failed">Fail · $41</td></tr>
-      <tr><th scope="row">Ask Cart, ignore its answer</th><td>Pass</td><td class="failed">Fail · $41</td></tr>
-    </tbody>
-  </table>
-  <p>On your team, make <code>contortionist verify .</code> and the checkout test required checks before merging. Review edits to <code>architecture.c4</code> too: changing an arrow changes the rules.</p>
-  <p>Working with existing code? See what <code>contortionist check</code> can tell you about <a href="../examples.html#api-client">handwritten Rust</a> and <a href="../examples.html#remote">calls between services</a>.</p>
-  <a class="arrow primary" href="../#checkout">Run both checkout paths in your browser <span aria-hidden="true">→</span></a>
+  <h2 id="limits">What a passing result means</h2>
+  <p>Passing <code>verify</code> means the source in the checked directory follows the rules in the current design. It doesn’t tell you that the application ever runs that code or uses its result. Checkout could call Cart and multiply the answer by zero. The app could even use a different checkout outside that directory.</p>
+  <p>A behavior test asks a different question: when the cart applies a discount, does the amount charged fall by the same amount? Answering that takes a running checkout.</p>
+  <a class="arrow primary" href="../guide.html">Follow the TypeScript and Rust guide <span aria-hidden="true">→</span></a>
 </main>
-<footer><span>Contortionist</span><a href="../guide.html">TypeScript and Rust guide →</a></footer>
+<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
 </body>
 </html>

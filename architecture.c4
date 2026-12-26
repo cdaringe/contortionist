@@ -55,7 +55,7 @@ model {
     metadata {
       path 'src/diagram.rs'
       functions 'label render'
-      reviewed '75c42a6c865cd67e0bf5bd491581835d7296b41d4f3f1e89dbbc466c235ae885'
+      reviewed 'ea12a293477539bfec46d04596d6d23cfba2604095ecad8ae78ebae3a016513d'
     }
   }
   tests = rust 'CLI mutation tests' {
@@ -148,7 +148,7 @@ model {
       path 'tests/docsite.rs'
       functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '50c82ec56dcc1fe65656ee46e72a9fd19f8331b72ea9a54a7b9630527f9f4c46'
+      reviewed '3b8e5bc332f5a808c45c57b6b5355f1f8e3884eae800142f80b736b54fd8bc0b'
     }
   }
   homepage = asset 'Homepage' {
@@ -166,13 +166,13 @@ model {
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed '2579a4a3442d481255b481a4123baf37c159af64e4734ccc215e24192e00067f'
+      reviewed 'b003c151fd7238cd715928401402804323668aa58314c712e13af059de794540'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed 'e66b5e3137a48ca03c47b368fed70a4d6080d4623b44759c0e9d9a5ba29abecc'
+      reviewed '2c6cb297700399858eb6856c422e47a6a3cb9438129060207fe341b2d439729d'
     }
   }
   examples = asset 'Examples' {
