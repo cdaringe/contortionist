@@ -166,7 +166,7 @@ model {
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed '2d31006e9c67604ae325bc97b2a4eeffcad5d7f41c3c0fe3a8f18c25d0ab218d'
+      reviewed 'ff12020d49df59e2b4ea1d57a6893ae902793d7c4677a3acae3011caece4048d'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {

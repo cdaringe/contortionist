@@ -25,8 +25,14 @@
 
   <h2>What you write</h2>
   <p>In <code>architecture.c4</code>, you name each module and the function it provides. Here’s an excerpt from the <a href="../guide.html#spec">store’s model</a>:</p>
-  <pre><code>Cart = typescript 'Cart' {
+  <pre><code>Checkout = typescript 'Checkout' {
+  metadata { operation 'total' body 'arithmetic' }
+}
+Cart = typescript 'Cart' {
   metadata { operation 'subtotal' }
+}
+Pricing = typescript 'Pricing' {
+  metadata { operation 'cost' body 'arithmetic' }
 }
 
 Checkout -[calls]-&gt; Cart
@@ -48,10 +54,31 @@ export function total(x: number): number {
 }
 </code></pre>
 
-  <h2>Where the business logic goes</h2>
-  <p>Back in TypeScript, the model allows arithmetic edits in Pricing and Checkout. You set the unit price in <code>Pricing.cost</code> to $12. To add shipping, change just the return line in <code>Checkout.total</code>:</p>
-  <pre><code>return (Cart.subtotal(x) + 5);</code></pre>
-  <p>Now <code>Checkout.total(3)</code> asks Cart for a subtotal of $36 and adds $5. A test can run that function and check the total. <code>contortionist verify</code> reads the code and checks whether it makes the required call. These checks catch different mistakes.</p>
+  <h2 id="business-logic">Where the business logic goes</h2>
+  <p><strong>Edit the generated source files directly.</strong> The model says which functions must call each other. The source code says what to charge. In the TypeScript example, <code>body 'arithmetic'</code> lets you change the calculation after <code>return</code> in two files. Keep the imports, function signatures and required calls intact.</p>
+
+  <h3>Pricing.ts — $12 per item</h3>
+  <p>The generated <code>cost</code> function just returns the item count, <code>x</code>. Replace that line with a calculation that turns the count into dollars:</p>
+  <pre><code>- return x;
++ return (x * 12);</code></pre>
+  <p>For three items, <code>Pricing.cost(3)</code> now returns $36. <strong>Leave <code>Cart.ts</code> unchanged.</strong> Its generated <code>subtotal</code> function already calls <code>Pricing.cost</code> and returns the $36 to Checkout.</p>
+
+  <h3>Checkout.ts — $5 per order</h3>
+  <p>Shipping applies once to the whole order. Add $5 to the subtotal that Cart returns:</p>
+  <pre><code>- return Cart.subtotal(x);
++ return (Cart.subtotal(x) + 5);</code></pre>
+  <p>Now <code>Checkout.total(3)</code> returns <strong>$36 + $5 = $41</strong>. Running <code>contortionist generate</code> again preserves both edits. If an edit breaks a rule, the generator refuses to overwrite the file.</p>
+
+  <details class="verification">
+    <summary>Where would the $6 discount go?</summary>
+    <p>In <code>Cart.subtotal</code>, so the cart and checkout both use the discounted amount. Cart doesn’t currently allow edits. First add <code>body 'arithmetic'</code> to Cart’s metadata in <code>architecture.c4</code>. Then change the return line in <code>Cart.ts</code>:</p>
+    <pre><code>- return Pricing.cost(x);
++ return (Pricing.cost(x) - 6);</code></pre>
+    <p>For this order, Cart returns $30 instead of $36. Checkout still adds $5, so the shopper pays $35. Neither Pricing nor Checkout needs to change.</p>
+  </details>
+
+  <h2>Why test the total and verify the calls?</h2>
+  <p>Before the discount, a test runs <code>Checkout.total(3)</code> and checks for $41. <code>contortionist verify</code> reads the source and checks that Checkout still calls Cart. Either check can pass while the other fails.</p>
 
   <table class="outcomes">
     <caption>Three versions of Checkout, before any discount</caption>
