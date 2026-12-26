@@ -56,6 +56,7 @@ fn guide_walkthrough() {
         fs::read_to_string(&checkout).unwrap(),
         snippet(HOW, "generated-checkout")
     );
+    assert_eq!(snippet(HOW, "direct-pricing"), snippet(GUIDE, "shortcut"));
     for name in ["Checkout", "Cart", "Pricing", "shortcut"] {
         let file = format!("{}/docs/demo/{name}.ts", env!("CARGO_MANIFEST_DIR"));
         let source = snippet(GUIDE, name);
@@ -65,10 +66,24 @@ fn guide_walkthrough() {
             "{name} differs from guide"
         );
         if name != "shortcut" {
-            fs::write(root.join(format!("{name}.ts")), source).unwrap();
+            let path = root.join(format!("{name}.ts"));
+            let generated = fs::read_to_string(&path).unwrap();
+            let edited = match name {
+                "Pricing" => generated.replace("return x;", &snippet(HOW, "unit-price")),
+                "Checkout" => {
+                    generated.replace("return Cart.subtotal(x);", &snippet(HOW, "shipping"))
+                }
+                _ => generated,
+            };
+            assert_eq!(edited, source);
+            fs::write(path, edited).unwrap();
         }
     }
     assert!(run(root, "verify", true).contains("3 files, 2 observed dependencies"));
+    let copy = root.join("OtherCheckout.ts");
+    fs::copy(&checkout, &copy).unwrap();
+    assert!(run(root, "verify", false).contains("OtherCheckout.ts: undeclared file"));
+    fs::remove_file(copy).unwrap();
     let original = snippet(GUIDE, "Checkout");
     fs::write(&checkout, original.replace("+ 5", "+ 7")).unwrap();
     run(root, "verify", true);

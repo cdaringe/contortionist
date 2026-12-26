@@ -82,6 +82,7 @@ try {
   const bypass = generate('bypass');
   cpSync(docs, output, { recursive: true });
   cpSync(join(root, 'examples'), join(output, 'examples'), { recursive: true });
+  writeFileSync(join(output, 'examples', 'checkout.c4.example'), spec);
   writeFileSync(join(output, 'normal.c4'), normal);
   writeFileSync(join(output, 'bypass.c4'), bypass);
   stagePlayback();

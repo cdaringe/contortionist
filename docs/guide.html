@@ -20,7 +20,7 @@
   <div class="scene" id="scene" aria-label="Desired LikeC4 view">Checkout calls Cart, which calls Pricing.</div>
   <p><a href="./#checkout">Run both paths in your browser</a> or follow along with the <a href="https://github.com/cdaringe/contortionist#install-the-cli">installed Contortionist CLI</a>. You don’t need a copy of this repository.</p>
   <h2>1. Define the allowed calls</h2>
-  <p>Start in an empty directory. Save this as <code>architecture.c4</code>. Each <code>calls</code> arrow is both required and allowed. No arrow connects Checkout directly to Pricing.</p>
+  <p>Start in an empty folder. <a href="examples/checkout.c4.example" download="architecture.c4">Download the file</a> or save the following text as <code>architecture.c4</code>:</p>
   <pre><code id="spec">specification {
   element typescript
   relationship calls
@@ -40,7 +40,7 @@ model {
 }
 views { view checkout { include * } }
 </code></pre>
-  <p><code>operation</code> names the one function each module exports. Read the first arrow as “<code>Checkout.total</code> must call <code>Cart.subtotal</code>.” The second requires <code>Cart.subtotal</code> to call <code>Pricing.cost</code>. A caller doesn’t inherit its dependencies’ permissions: Checkout cannot call Pricing.</p>
+  <p><code>operation</code> names the one function each module exports. Read the first arrow as “<code>Checkout.total</code> must call <code>Cart.subtotal</code>.” The second requires <code>Cart.subtotal</code> to call <code>Pricing.cost</code>. There’s no arrow from Checkout to Pricing, so Checkout can’t call Pricing directly.</p>
   <p><code>body 'arithmetic'</code> lets you edit a return expression while keeping the required calls. Only Checkout and Pricing have that permission.</p>
   <h2>2. Generate the three modules</h2>
   <pre><code>contortionist generate .</code></pre>
@@ -68,7 +68,7 @@ export function total(x: number): number {
 </code></pre>
   <h2 id="verify">3. Verify the code against the design</h2>
   <pre><code>contortionist verify .</code></pre>
-  <p>Expect <strong>3 files, 2 observed dependencies</strong>. The CLI checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t run checkout or prove the price is right: changing 12 to 13 would still fit the architecture.</p>
+  <p>Expect <strong>3 files, 2 observed dependencies</strong>. Contortionist found all three files and both calls. It checked that you edited only the calculations. It didn’t run checkout: changing $12 to $13 would pass too.</p>
   <h2>4. Test the call rule</h2>
   <p>First, leave the import alone and replace the return line in <code>Checkout.ts</code> with <code>return ((x * 12) + 5);</code>. Run <code>contortionist verify .</code> again. Importing Cart makes its function available, but never calls it. The verifier reports:</p>
   <pre><code>Checkout.ts:3: missing required call Cart.subtotal</code></pre>
@@ -78,13 +78,14 @@ export function total(x: number): number {
   return (Pricing.cost(x) + 5);
 }
 </code></pre>
-  <p>The arithmetic still gives $41. Verification now fails. Among the diagnostics:</p>
+  <p>The order still costs $41. This time the error messages tell you which connection you added and which one you removed:</p>
   <pre><code>Checkout.ts:1: forbidden dependency Checkout -&gt; Pricing
 missing dependency Checkout -&gt; Cart</code></pre>
   <h2>5. See the difference</h2>
   <p>Leave the shortcut in place. Export the report outside the example so it won’t be mistaken for an undeclared file.</p>
   <pre><code>contortionist view . &gt; ../checkout-report.c4</code></pre>
-  <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the rendered diff</a>. Restore the original <code>Checkout.ts</code> from step 2 and run <code>contortionist verify .</code> again. You should see the same two dependencies as in step 3.</p>
+  <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the diagram here</a>. Restore <code>Checkout.ts</code> from step 2 and run <code>contortionist verify .</code> again. You should see the same two dependencies as in step 3.</p>
+  <p>Does that mean the customer gets every discount Cart applies? <a href="how-it-works/#limits">Try a checkout that passes verification but charges too much.</a></p>
   <p>Download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
   <h2 id="rust">Try the same change in Rust</h2>
   <p>Save the <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust model</a> as <code>architecture.c4</code> in a new, empty directory. Run <code>contortionist generate .</code> there. The three files are sibling Rust modules. In <code>pricing.rs</code>, replace the body <code>x</code> with <code>(x * 12)</code>. Leave <code>cart.rs</code> as generated. Add shipping in <code>checkout.rs</code>:</p>

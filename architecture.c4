@@ -148,7 +148,7 @@ model {
       path 'tests/docsite.rs'
       functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '326987b3ec150c8093fe621ab8f2ea61e14ff8b705ffbf7ebeb4da7045070d45'
+      reviewed '50c82ec56dcc1fe65656ee46e72a9fd19f8331b72ea9a54a7b9630527f9f4c46'
     }
   }
   homepage = asset 'Homepage' {
@@ -166,13 +166,13 @@ model {
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'df5713349b3c13f6ec89c9ed9d4f1021e3e5a53b72510355f48d952f32557e21'
+      reviewed '2579a4a3442d481255b481a4123baf37c159af64e4734ccc215e24192e00067f'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed 'ea9210547bd767862f4f8b999ac027dd30c92b18f2eb60aab48f3136e27c0292'
+      reviewed 'e66b5e3137a48ca03c47b368fed70a4d6080d4623b44759c0e9d9a5ba29abecc'
     }
   }
   examples = asset 'Examples' {
@@ -220,7 +220,7 @@ model {
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
       path 'site/build.mts'
-      reviewed '418b00fb71835371d9f3c4f4ca296e1a31196a9afcfaa3198e517e0aeb8f621d'
+      reviewed '776a9f404127d80e15011c061dc6a346e8b5db102a07ccbe04e191f8cc87b5d3'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {
