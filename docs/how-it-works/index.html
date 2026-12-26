@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="Follow one design rule from architecture.c4 into generated TypeScript, then compare three edits to see what Contortionist verifies and what a test must check.">
+  <meta name="description" content="See how Contortionist checks every file, validates generated code and detects missing calls. Learn why a required call can still have no effect on the result.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
   <script type="module" src="../diagram.js"></script>
@@ -16,12 +16,12 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">You write down which parts of your program should call each other. Contortionist writes the code that connects them. Later, it can tell you when a change breaks one of those connections or adds one you didn’t ask for.</p>
+  <p class="dek">Contortionist generates code from your architecture, then checks the files on disk against that same design. It can tell you that a required call is present in the source. It can’t tell you that the running application uses the result.</p>
 
   <h2>Why check the connections?</h2>
   <p>Imagine a shopper buying three $12 items. The shopping cart shows $36. With $5 shipping, checkout should charge <strong>$41</strong>.</p>
   <p>Checkout could ask the cart for the subtotal, or it could look up the item prices itself. Both approaches give $41 today. Now suppose the store introduces a $6 discount in the cart. The first approach charges $35. The second still charges $41.</p>
-  <p>To keep the two screens consistent, you make a design decision: <strong>Checkout must get its subtotal from Cart, never directly from Pricing.</strong></p>
+  <p>The goal is to charge the amount shown in the cart, plus shipping. The architecture expresses part of that goal as a rule: <strong>Checkout must call Cart and must not call Pricing directly.</strong></p>
 
   <h2>What you write</h2>
   <p>In <code>architecture.c4</code>, you name each module and the function it provides. Here’s an excerpt from the <a href="../guide.html#spec">store’s model</a>:</p>
@@ -54,6 +54,19 @@ export function total(x: number): number {
 }
 </code></pre>
 
+  <h2 id="verification">What stops a second implementation?</h2>
+  <p>Generating the files doesn’t enforce anything by itself. Run <code>contortionist verify .</code> on each change and have CI block a merge if the command fails. Review changes to <code>architecture.c4</code> separately, because that file defines the rules the verifier applies.</p>
+  <ol>
+    <li><strong>Account for every file.</strong> The verifier walks the directory, including ignored files, except for the model itself and the root <code>.git/</code> directory. It compares that inventory with the files the model declares. Delete <code>Cart.ts</code> or add <code>OtherCheckout.ts</code> and verification fails, even if nothing imports the extra file.</li>
+    <li><strong>Check the whole module.</strong> The verifier regenerates the expected source in memory. Outside the edits the model permits, the file must match byte for byte. Putting a second checkout function at the bottom of <code>Checkout.ts</code> fails too.</li>
+    <li><strong>Parse the editable part.</strong> For <code>body 'arithmetic'</code>, the verifier parses the entire return expression. It records the functions called, rejects undeclared names and checks that every required call appears at least once. An import or a comment mentioning Cart can’t stand in for the call.</li>
+  </ol>
+  <p>For example, keep the import in <code>Checkout.ts</code> but calculate the total locally:</p>
+  <pre><code id="missing-call">return ((x * 12) + 5);</code></pre>
+  <p>The import still appears in the source diagram. Verification goes further and reports the missing call:</p>
+  <pre><code>Checkout.ts:3: missing required call Cart.subtotal</code></pre>
+  <p>That proves a narrow point: the code must contain the call. <a href="#limits">It can still ignore the answer.</a></p>
+
   <h2 id="business-logic">Where the business logic goes</h2>
   <p><strong>Edit the generated source files directly.</strong> The model says which functions must call each other. The source code says what to charge. In the TypeScript example, <code>body 'arithmetic'</code> lets you change the calculation after <code>return</code> in two files. Keep the imports, function signatures and required calls intact.</p>
 
@@ -82,26 +95,25 @@ export function total(x: number): number {
 
   <table class="outcomes">
     <caption>Three versions of Checkout, before any discount</caption>
-    <thead><tr><th scope="col">Calculation</th><th scope="col">Test: $41 total?</th><th scope="col">Verify: follows design?</th></tr></thead>
+    <thead><tr><th scope="col">Calculation</th><th scope="col">Test: $41 total?</th><th scope="col">Verify: declared calls?</th></tr></thead>
     <tbody>
       <tr><th scope="row">Use Cart, add $5 <code>(Cart.subtotal(x) + 5)</code></th><td>Pass · $41</td><td>Pass</td></tr>
       <tr><th scope="row">Use Cart, add $7 <code>(Cart.subtotal(x) + 7)</code></th><td class="failed">Fail · $43</td><td>Pass</td></tr>
       <tr><th scope="row">Call Pricing directly, add $5 <code>(Pricing.cost(x) + 5)</code></th><td>Pass · $41</td><td class="failed">Fail</td></tr>
     </tbody>
   </table>
-  <p>A wrong fee changes the total without breaking the call rule. Skipping Cart breaks the rule without changing today’s total. That’s how verification catches the shortcut <em>before the store offers its first discount</em>.</p>
-
-  <h2 id="diff">What to do when verification fails</h2>
-  <p>For the last row, <code>contortionist view</code> shows the difference between the model and the code. One shortcut explains both labels in this diagram:</p>
+  <h2 id="diff">What a forbidden dependency looks like</h2>
+  <p>In the last row, Checkout imports Pricing instead of Cart. <code>contortionist view</code> compares the dependencies in the model with the ones found in the source. One edit explains both labels:</p>
   <div class="scene" id="scene" data-variant="bypass" data-view="diff" aria-label="Checkout shortcut diff">Checkout → Cart is missing. Checkout → Pricing is forbidden. Cart → Pricing remains.</div>
   <p><strong>Missing:</strong> Checkout no longer calls Cart. <strong>Forbidden:</strong> Checkout now calls Pricing directly. Restoring the import and call to Cart fixes both. If the new connection was intentional, review the proposed change to <code>architecture.c4</code> instead. Contortionist never rewrites the design to match the code.</p>
 
-  <details class="verification">
-    <summary>How does the verifier know what can change?</summary>
-    <p>It lists the files on disk to find missing or unexpected files, then reconstructs the expected modules in memory. Generated source must match exactly except where the model explicitly allows an edit. For example, <code>body 'arithmetic'</code> lets you change a return expression, but the verifier still checks its syntax and required calls.</p>
-    <p>For handwritten files, <code>contortionist check</code> can flag changes to reviewed code and report dependencies it recognizes. It can pass with gaps in coverage. Strict verification can’t. For example, a <a href="../examples.html">remote service connection</a> in the model doesn’t prove that a request actually went over the network.</p>
-  </details>
-  <p>For an example in an existing Rust codebase, see <a href="../examples.html#api-client">how to require an internal API client instead of direct HTTP calls</a>.</p>
+  <h2 id="limits">Can Checkout call Cart but ignore its answer?</h2>
+  <p><strong>Yes. This version passes verification.</strong> It keeps the original Cart import and changes only the return expression:</p>
+  <pre><code id="ignored-result">return ((Cart.subtotal(x) * 0) + ((x * 12) + 5));</code></pre>
+  <p>The required call is there, but multiplying its result by zero discards the subtotal. Checkout calculates its own price instead. Before the discount, even a test for $41 passes. Give Cart the $6 discount and the problem becomes visible: Cart returns $30, but Checkout still charges $41 instead of $35.</p>
+  <p><strong>Verification doesn’t start the application.</strong> Nothing in this model requires a caller for <code>Checkout.total</code>. All three files can pass even if the app uses an entirely different checkout outside the checked directory. The CLI doesn’t trace execution from an entry point or establish which files went into the deployed build.</p>
+  <p>To check the behavior, place an order through the application’s real checkout path. Keep the items and shipping fixed, apply the discount and assert that the charge falls from $41 to $35. That exercises the connection in a way that checking the source alone cannot.</p>
+  <p>For <a href="../examples.html#api-client">reviewed handwritten code</a> and <a href="../examples.html#remote">remote calls</a>, <code>contortionist check</code> reports gaps in what it can inspect. Strict verification won’t pass with those gaps.</p>
   <a class="arrow primary" href="../guide.html">Build and verify this example <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../#checkout">Run checkout in your browser →</a></footer>

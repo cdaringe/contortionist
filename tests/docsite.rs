@@ -72,10 +72,18 @@ fn guide_walkthrough() {
     let original = snippet(GUIDE, "Checkout");
     fs::write(&checkout, original.replace("+ 5", "+ 7")).unwrap();
     run(root, "verify", true);
-    fs::write(&checkout, original.replace("Cart.subtotal(x)", "(x * 12)")).unwrap();
+    let replace_return = |id| {
+        let source = original.replace("return (Cart.subtotal(x) + 5);", &snippet(HOW, id));
+        assert_ne!(source, original);
+        fs::write(&checkout, source).unwrap();
+    };
+    replace_return("missing-call");
     assert!(
         run(root, "verify", false).contains("Checkout.ts:3: missing required call Cart.subtotal")
     );
+    // Document the current limit: checking for a call does not prove data flow.
+    replace_return("ignored-result");
+    run(root, "verify", true);
     fs::write(&checkout, snippet(GUIDE, "shortcut")).unwrap();
     let error = run(root, "verify", false);
     assert!(error.contains("missing dependency Checkout -> Cart"));

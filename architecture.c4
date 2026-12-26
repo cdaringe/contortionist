@@ -148,7 +148,7 @@ model {
       path 'tests/docsite.rs'
       functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '06175f78bf8dc0b7a7e70f23c1761717f99d426780f612e04ebd4e0f7f6a5e85'
+      reviewed '326987b3ec150c8093fe621ab8f2ea61e14ff8b705ffbf7ebeb4da7045070d45'
     }
   }
   homepage = asset 'Homepage' {
@@ -166,7 +166,7 @@ model {
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'ff12020d49df59e2b4ea1d57a6893ae902793d7c4677a3acae3011caece4048d'
+      reviewed 'df5713349b3c13f6ec89c9ed9d4f1021e3e5a53b72510355f48d952f32557e21'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
