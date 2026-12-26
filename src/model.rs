@@ -12,6 +12,7 @@ pub struct Model {
 pub struct Node {
     pub system: Option<String>,
     pub lang: String,
+    pub operation: String,
     pub path: String,
     pub reviewed: Option<String>,
     pub allows: BTreeSet<String>,
@@ -53,7 +54,6 @@ pub fn parse(text: &str) -> Result<Model> {
         let ext = match lang.as_str() {
             "rust" => "rs",
             "java" => "java",
-            "javascript" => "js",
             "typescript" => "ts",
             "bend" => "bend",
             "asset" => "",
@@ -87,6 +87,17 @@ pub fn parse(text: &str) -> Result<Model> {
             ensure!(valid_id(name), "{id}: invalid system id {name}");
         }
         let reviewed = meta.remove("reviewed");
+        let operation = match meta.remove("operation") {
+            None => "run".to_owned(),
+            Some(name) => {
+                ensure!(
+                    reviewed.is_none(),
+                    "{id}: operation requires a generated module"
+                );
+                ensure!(valid_id(&name), "{id}: invalid operation name {name}");
+                name
+            }
+        };
         let arithmetic = match meta.remove("body").as_deref() {
             None => false,
             Some("arithmetic") if reviewed.is_none() => true,
@@ -142,6 +153,7 @@ pub fn parse(text: &str) -> Result<Model> {
                     Node {
                         system,
                         lang,
+                        operation,
                         path,
                         reviewed,
                         allows,

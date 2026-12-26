@@ -1,2 +1,4 @@
-import { run as run_Pricing } from './Pricing.js';
-export function run(x: number): number { return (run_Pricing(x) + 5); }
+import * as Pricing from './Pricing.ts';
+export function total(x: number): number {
+  return (Pricing.cost(x) + 5);
+}

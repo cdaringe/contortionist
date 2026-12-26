@@ -22,7 +22,7 @@ Run `contortionist --help` to check your installation. You can now run the examp
 
 | Scope | Example | What Contortionist can establish |
 | --- | --- | --- |
-| Intra-system, in process | `Store/checkout -[calls]-> Store/quote` (Rust → Rust) | Generate the call and verify it against the source contract. Both ends must share a system and language. |
+| Intra-system, in process | `Store/checkout -[calls]-> Store/cart` (Rust → Rust) | Generate the call and verify it against the source contract. Both ends must share a system and language. |
 | Intra-system, between services | `Store/Checkout -[remote]-> Store/Orders` (TypeScript → Java) | Show the intended link. Neither the request nor the transport is verified. |
 | Inter-system | `Store/Orders -[remote]-> Pricing/quote` (Java → Rust) | Require `remote` even if both ends are written in the same language. A local import is still forbidden. |
 
@@ -30,14 +30,14 @@ Write `quote = rust 'Quote' { metadata { system 'Pricing' } }` to assign ownersh
 
 ### Run the examples
 
-Each row is a standalone model. The mixed examples use JavaScript, TypeScript, Java, Rust and Bend together. Compare the Rust pair to see what changes when `quote` moves out of `Store` into `Pricing`.
+Each row is a standalone model. The mixed examples use TypeScript, Java, Rust and Bend together. Compare the Rust pair to see what changes when `pricing` moves out of `Store` into `Catalog`.
 
 | Model | Local source dependencies | Service links | `verify` after local generation |
 | --- | ---: | ---: | --- |
 | [Intra-system · Rust](examples/intra-rust.c4.example) | 2 | 0 | Pass |
-| [Intra-system · mixed](examples/intra-mixed.c4.example) | 5 independent pipelines | 0 | Pass |
+| [Intra-system · mixed](examples/intra-mixed.c4.example) | 4 independent pipelines | 0 | Pass |
 | [Inter-system · Rust](examples/inter-rust.c4.example) | 1 | 1 | Inconclusive |
-| [Inter-system · mixed](examples/inter-mixed.c4.example) | 5 | 3 within systems, 1 across | Inconclusive |
+| [Inter-system · mixed](examples/inter-mixed.c4.example) | 4 | 2 within systems, 1 across | Inconclusive |
 
 [Download a model](https://cdaringe.github.io/contortionist/examples.html) and save it as `architecture.c4` in a fresh directory. Run these commands there. Write the report **outside** the directory so it doesn't count as an extra file.
 
@@ -48,7 +48,15 @@ contortionist view . > ../report.c4
 contortionist verify .
 ```
 
-For `inter-mixed`, `check` reports **10 files and 5 observed dependencies**. For example, `Orders.java` calls `Tax.run`, but it does not call the Rust pricing service. The four `remote` links appear in the desired view, are absent from observed evidence, and read `remote: unverified` in the diff. `verify` exits nonzero for those four gaps. These examples generate modules, not running services.
+For `inter-mixed`, `check` reports **8 files and 4 observed dependencies**. For example, `Orders.java` calls `Tax.calculate`, but it does not call the Rust pricing service. The three `remote` links appear in the desired view, are absent from observed evidence, and read `remote: unverified` in the diff. `verify` exits nonzero for those three gaps. These examples generate modules, not running services.
+
+### Enforce an internal API client in Rust
+
+Copy [orders.rs](examples/api-client/orders.rs), [api_client.rs](examples/api-client/api_client.rs) and [the model](examples/api-client/architecture.c4.example) into a new directory. Name the model `architecture.c4` and run `contortionist check .` there. No compilation, HTTP server or network access is needed.
+
+The model requires `orders -[calls]-> api_client`. Only `api_client` declares `allows 'network'`. Calling `crate::api_client::fetch_status(id)` is allowed. Calling `reqwest::blocking::get` directly from `orders.rs` produces `undeclared capability network`, even if you keep the client call. Removing the client call also produces `missing dependency orders -> api_client`.
+
+[Try both versions](https://cdaringe.github.io/contortionist/examples.html#api-client). The files are handwritten: `check` also compares their reviewed digests, and `verify` remains inconclusive. These source checks do not sandbox the running application.
 
 ## Run on this repository
 
@@ -68,34 +76,34 @@ Put just this `architecture.c4` into an empty directory:
 
 ```likec4
 specification {
-  element bend
+  element rust
   relationship calls
 }
 model {
-  Entry = bend 'Entry'
-  Leaf = bend 'Leaf'
-  Entry -[calls]-> Leaf
+  checkout = rust 'Checkout' { metadata { operation 'total' body 'arithmetic' } }
+  cart = rust 'Cart' { metadata { operation 'subtotal' } }
+  checkout -[calls]-> cart
 }
 views { view overview { include * } }
 ```
 
-Run `contortionist generate /path/to/directory`, then `contortionist verify /path/to/directory`. Add a file, change `Leaf.bend`, or add an import, and verify again. `generate` creates missing boundaries and refuses to overwrite changes. The five supported kinds are `bend` (Bend 2), `java`, `javascript` (ESM), `typescript` (ESM with .js imports), and `rust` (sibling crate-root modules). Use language-valid non-reserved identifiers as filenames and module names. The generator writes modules, not a build system, entry point, domain implementation, or Bend proofs.
+Run `contortionist generate .` there. The `operation` metadata names each generated function. The `calls` edge requires `checkout::total` to invoke `cart::subtotal`. Here is the generated `checkout.rs`:
 
-`calls` is a required local source dependency. The generated contract is a pure `run` integer identity pipeline; dependencies compose in ID order and cycles are rejected. Only one flat model is supported, without imports, extensions or deployments.
+```rust
+pub fn total(x: u32) -> u32 {
+    crate::cart::subtotal(x)
+}
+```
+
+`contortionist verify .` checks the call, not just an import. Removing the call fails verification. `generate` creates missing modules and refuses to overwrite changes. Each generated module exposes one integer-in, integer-out function. If `operation` is omitted, the name defaults to `run` for existing models. Dependencies compose in component ID order and cycles are rejected.
+
+The supported kinds are `rust` (sibling crate-root modules), `typescript` (named operations use `.ts` imports), `java` and `bend` (Bend 2). Use language-valid non-reserved identifiers for modules and operations. The generator writes modules, not a build system, entry point, domain implementation, or Bend proofs. Only one flat model is supported, without imports, extensions or deployments.
 
 Declare `relationship remote` and `a -[remote]-> b` for service links. Plain `generate` refuses such a model before writing files. `generate --local-only` generates the local boundaries and lists each skipped binding. It does not create transport adapters, grant network access, or change the verification policy.
 
 ## Allow handwritten logic without a file hash
 
-Opt an individual component into a checked expression grammar in the model **before generating**:
-
-```likec4
-Entry = bend 'Entry' {
-  metadata { body 'arithmetic' }
-}
-```
-
-With the `Entry -[calls]-> Leaf` edge above, edit the generated `Entry.bend` return expression to `((Leaf.run(x) * 3 : U32) + 1 : U32)`. Both `verify` and a repeat `generate` accept it; neither overwrites the edit. Equivalent expressions for Java, Rust, and JS/TS are `((Leaf.run(x) * 3) + 1)`, `((crate::Leaf::run(x) * 3) + 1)`, and `((run_Leaf(x) * 3) + 1)`.
+`body 'arithmetic'` on `checkout` lets you change its return expression to `(crate::cart::subtotal(x) + 5)`. Both `verify` and a repeat `generate` accept it; neither overwrites the edit. In the [TypeScript walkthrough](https://cdaringe.github.io/contortionist/guide.html), the equivalent expression is `(Cart.subtotal(x) + 5)`. An import without that call is insufficient. See the [Rust walkthrough](https://cdaringe.github.io/contortionist/guide.html#rust) for a complete example including pricing.
 
 The entire surrounding module must still match. The one-line expression allows `x`, decimal literals from 0 to 2147483647 (no leading zeros), calls to the exact generated names, and fully parenthesized `+`, `-`, `*` operations. Each Bend operation requires `: U32`. Use spaces, not tabs; call names must touch `(`. All declared direct calls are required at least once; their order and multiplicity are free. Nesting is limited to 64. Unknown names, extra statements, comments and trailing tokens fail. This checks syntax and authority, **not** the intended formula, compiler acceptance, overflow behavior or cross-language numeric equivalence. It assumes trusted module resolution, numeric inputs and the standard runtime.
 
@@ -104,7 +112,7 @@ The entire surrounding module must still match. The one-line expression allows `
 - `verify` only succeeds for generated boundaries. It compares every byte against regenerated source except explicitly editable expressions, which it parses completely. It inventories every file under the project root except the specification and root `.git/` directory, rejects links and special files, and checks observed edges. A new implementation cannot pass by escaping the import scanner. This is a source contract, not a guarantee about runtime behavior, external packages, installed compilers, or artifacts outside the root. Compile separately with your trusted toolchains.
 - `check` is a **weaker** structural drift gate for existing repositories. It accepts explicitly pinned files but prints coverage gaps. `verify` fails on those same gaps. Neither command updates the specification. Protect `architecture.c4` with independent review; changing the model changes the policy.
 - For a reviewed file, use element `metadata { path 'src/example.rs' reviewed '<SHA-256 hex>' functions 'run helper' allows 'filesystem console' }`. Review changes before updating the digest (`shasum -a 256 path`). `asset` pins non-source files, including manifests and lockfiles, without analyzing them. Pinning a lockfile detects changes but does not inspect dependency implementations.
-- For reviewed Rust, list all named functions/methods (unique names per file) under `functions`. The `syn` visitor checks signatures, direct `crate::module::...` paths, simple crate imports and selected effect paths. JS/TS, Java and Bend diagnostics use line patterns for imports, Java `.run` calls, and selected effects. `allows` supports `console`, `filesystem`, `network`, `process`. These probes cannot completely resolve aliases, macros, dynamic calls, FFI, resources or side effects and may misclassify code. A digest never converts incomplete analysis into a verified result.
+- For reviewed Rust, list all named functions/methods (unique names per file) under `functions`. The `syn` visitor checks signatures, direct `crate::module::...` paths, simple crate imports and selected effect paths, including direct `reqwest` paths and imports. TypeScript, Java and Bend diagnostics use line patterns for imports, Java operation calls, and selected effects. `allows` supports `console`, `filesystem`, `network`, `process`. These probes cannot completely resolve aliases, macros, dynamic calls, FFI, resources or side effects and may misclassify code. A digest never converts incomplete analysis into a verified result.
 
 See [architecture.c4](architecture.c4) for the CLI's own component boundaries and [tests/conformance.rs](tests/conformance.rs) for mutation tests. [REQUIREMENTS.md](REQUIREMENTS.md) describes the broader goal, not a claim of complete coverage.
 

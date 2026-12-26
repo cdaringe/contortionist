@@ -1,5 +1,5 @@
-import { run as checkout } from './Checkout.js';
-import { run as shortcut } from './shortcut.js';
+import { total as checkout } from './Checkout.ts';
+import { total as shortcut } from './shortcut.ts';
 
 type Render = (direct: boolean, mode: string, active?: string) => void;
 type Capture = (entry: typeof checkout, count: number) => {

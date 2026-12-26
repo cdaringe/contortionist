@@ -2,7 +2,7 @@
 
 ## Required implementation languages
 
-- JavaScript / TypeScript
+- TypeScript
 - Java
 - Rust
 - Bend (bend-lang)

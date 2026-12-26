@@ -1,1 +1,3 @@
-export function run(x: number): number { return (x * 12); }
+export function cost(x: number): number {
+  return (x * 12);
+}

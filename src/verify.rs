@@ -44,6 +44,13 @@ fn inventory(
 pub fn check(root: &Path, model: &Model) -> Result<Report> {
     let mut r = Report::default();
     inventory(root, root, &mut r.extras, &mut r.errors)?;
+    let java_operations = model
+        .nodes
+        .values()
+        .filter(|node| node.lang == "java")
+        .map(|node| node.operation.as_str())
+        .chain(["run"])
+        .collect();
     for (id, node) in &model.nodes {
         let path = &node.path;
         if !r.extras.remove(path) {
@@ -69,7 +76,7 @@ pub fn check(root: &Path, model: &Model) -> Result<Report> {
             {
                 r.errors.push(format!("{path}:{error}"));
             }
-            match crate::observe::scan(&node.lang, text) {
+            match crate::observe::scan(&node.lang, text, &java_operations) {
                 Err(e) => r.errors.push(format!("{path}: {e}")),
                 Ok(facts) => {
                     if node.lang == "rust" && node.reviewed.is_some() {

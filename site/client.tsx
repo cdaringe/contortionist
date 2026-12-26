@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { useDiagram } from 'likec4/react';
 import { LikeC4View as Normal } from './normal.mjs';
 import { LikeC4View as Bypass } from './bypass.mjs';
-import { setup } from './demo/flow.js';
-import { capture } from './trace.js';
+import { setup } from './demo/flow.ts';
+import { capture } from './trace.ts';
 
 // Let LikeC4 own selection, layout and drawing. Node IDs belong to the report,
 // not the animation: look them up in the displayed view, never by position.

@@ -1,5 +1,4 @@
 specification {
-  element javascript
   element typescript
   element java
   element rust
@@ -8,24 +7,20 @@ specification {
   relationship remote
 }
 model {
-  Kiosk = javascript 'Kiosk' { metadata { system 'Store' } }
-  KioskTotal = javascript 'Kiosk total' { metadata { system 'Store' } }
-  Checkout = typescript 'Checkout' { metadata { system 'Store' } }
-  Preview = typescript 'Price preview' { metadata { system 'Store' } }
-  Orders = java 'Orders' { metadata { system 'Store' } }
-  Tax = java 'Tax' { metadata { system 'Store' } }
-  quote = rust 'Quote' { metadata { system 'Pricing' } }
-  subtotal = rust 'Subtotal' { metadata { system 'Pricing' } }
-  Offers = bend 'Offers' { metadata { system 'Pricing' } }
-  Discount = bend 'Discount' { metadata { system 'Pricing' } }
+  Checkout = typescript 'Checkout' { metadata { system 'Store' operation 'total' } }
+  Preview = typescript 'Price preview' { metadata { system 'Store' operation 'estimate' } }
+  Orders = java 'Orders' { metadata { system 'Store' operation 'total' } }
+  Tax = java 'Tax' { metadata { system 'Store' operation 'calculate' } }
+  quote = rust 'Quote' { metadata { system 'Pricing' operation 'price' } }
+  subtotal = rust 'Subtotal' { metadata { system 'Pricing' operation 'calculate' } }
+  Offers = bend 'Offers' { metadata { system 'Pricing' operation 'apply' } }
+  Discount = bend 'Discount' { metadata { system 'Pricing' operation 'amount' } }
 
-  Kiosk -[calls]-> KioskTotal
   Checkout -[calls]-> Preview
   Orders -[calls]-> Tax
   quote -[calls]-> subtotal
   Offers -[calls]-> Discount
 
-  Kiosk -[remote]-> Orders
   Checkout -[remote]-> Orders
   Orders -[remote]-> quote
   quote -[remote]-> Offers

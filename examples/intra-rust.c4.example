@@ -3,11 +3,15 @@ specification {
   relationship calls
 }
 model {
-  checkout = rust 'Checkout' { metadata { system 'Store' } }
-  quote = rust 'Quote' { metadata { system 'Store' } }
-  subtotal = rust 'Subtotal' { metadata { system 'Store' } }
+  checkout = rust 'Checkout' {
+    metadata { system 'Store' operation 'total' body 'arithmetic' }
+  }
+  cart = rust 'Cart' { metadata { system 'Store' operation 'subtotal' } }
+  pricing = rust 'Pricing' {
+    metadata { system 'Store' operation 'cost' body 'arithmetic' }
+  }
 
-  checkout -[calls]-> quote
-  quote -[calls]-> subtotal
+  checkout -[calls]-> cart
+  cart -[calls]-> pricing
 }
 views { view overview { include * } }

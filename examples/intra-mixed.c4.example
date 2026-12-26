@@ -1,5 +1,4 @@
 specification {
-  element javascript
   element typescript
   element java
   element rust
@@ -7,18 +6,15 @@ specification {
   relationship calls
 }
 model {
-  Kiosk = javascript 'Kiosk' { metadata { system 'Store' } }
-  KioskTotal = javascript 'Kiosk total' { metadata { system 'Store' } }
-  Checkout = typescript 'Checkout' { metadata { system 'Store' } }
-  Preview = typescript 'Price preview' { metadata { system 'Store' } }
-  Orders = java 'Orders' { metadata { system 'Store' } }
-  Tax = java 'Tax' { metadata { system 'Store' } }
-  quote = rust 'Quote' { metadata { system 'Store' } }
-  subtotal = rust 'Subtotal' { metadata { system 'Store' } }
-  Offers = bend 'Offers' { metadata { system 'Store' } }
-  Discount = bend 'Discount' { metadata { system 'Store' } }
+  Checkout = typescript 'Checkout' { metadata { system 'Store' operation 'total' } }
+  Preview = typescript 'Price preview' { metadata { system 'Store' operation 'estimate' } }
+  Orders = java 'Orders' { metadata { system 'Store' operation 'total' } }
+  Tax = java 'Tax' { metadata { system 'Store' operation 'calculate' } }
+  quote = rust 'Quote' { metadata { system 'Store' operation 'price' } }
+  subtotal = rust 'Subtotal' { metadata { system 'Store' operation 'calculate' } }
+  Offers = bend 'Offers' { metadata { system 'Store' operation 'apply' } }
+  Discount = bend 'Discount' { metadata { system 'Store' operation 'amount' } }
 
-  Kiosk -[calls]-> KioskTotal
   Checkout -[calls]-> Preview
   Orders -[calls]-> Tax
   quote -[calls]-> subtotal

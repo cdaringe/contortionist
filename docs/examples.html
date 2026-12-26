@@ -14,38 +14,55 @@
 </header>
 <main class="article">
   <h1>Examples</h1>
-  <p class="dek">Try a checkout in your browser, inspect Contortionist’s own architecture, or download a model to compare local calls with requests between services.</p>
+  <p class="dek">Compare two checkout implementations, enforce a <a href="#api-client">Rust API client policy</a>, or explore the difference between <a href="#local">local calls</a> and <a href="#remote">requests between services</a>.</p>
   <section class="example">
     <span class="eyebrow">01 / Assigning responsibility</span>
     <h2>Two ways to calculate the same total</h2>
     <p>An online store shows a subtotal in the shopping cart. At checkout, should the store use that subtotal or look up the prices again? Run both versions and see why the difference matters when the store introduces discounts.</p>
-    <a class="arrow" href="./#checkout">Compare the paths →</a>
+    <p><a href="./#checkout">Run both versions</a> · Follow the guide in <a href="guide.html">TypeScript</a> or <a href="guide.html#rust">Rust</a>.</p>
   </section>
-  <section class="example">
-    <span class="eyebrow">02 / A separation of responsibilities</span>
-    <h2>Contortionist checks itself</h2>
-    <p>One part of Contortionist reads source files. Another draws the results. The two communicate through a report, so the drawing code doesn’t need to know how each language works.</p>
-    <p>If the drawing code starts calling the source analyzer directly, Contortionist flags that dependency even if the diagram looks identical.</p>
-    <a class="arrow" href="guide.html#repository">Check the repository →</a>
+  <section class="example" id="api-client">
+    <span class="eyebrow">02 / Internal API policy · Rust</span>
+    <h2>Only the API client can make HTTP requests</h2>
+    <p>Your team wants one place to manage timeouts, retries and authentication. Order code must use the team’s API client instead of calling the HTTP library <code>reqwest</code> directly.</p>
+    <p>The model sets two independent rules. <code>orders -[calls]-&gt; api_client</code> requires the dependency. Only <code>api_client</code> has <code>allows 'network'</code>, so even an extra HTTP call alongside the approved call is a violation.</p>
+    <h3>Try the policy</h3>
+    <p>Save these three files together in an empty directory: <a href="examples/api-client/architecture.c4.example" download="architecture.c4">architecture.c4</a>, <a href="examples/api-client/orders.rs" download>orders.rs</a> and <a href="examples/api-client/api_client.rs" download>api_client.rs</a>. The CLI reads source only. It doesn’t install dependencies or send requests.</p>
+    <pre><code>contortionist check .</code></pre>
+    <p>The structural check passes with coverage warnings. Here’s the approved implementation in <code>orders.rs</code>:</p>
+    <pre><code id="approved-orders">pub fn status(id: u32) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+    crate::api_client::fetch_status(id)
+}
+</code></pre>
+    <p>Replace it with this version, which goes straight to the HTTP library:</p>
+    <pre><code id="direct-orders">pub fn status(id: u32) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+    let url = format!("https://orders.example/orders/{id}/status");
+    Ok(reqwest::blocking::get(url)?.text()?)
+}
+</code></pre>
+    <p>Run <code>contortionist check .</code> again. In addition to detecting a change to a reviewed file, the CLI reports:</p>
+    <pre><code>orders.rs:3: undeclared capability network
+missing dependency orders -&gt; api_client</code></pre>
+    <p>Restore the original file to fix both errors. This check recognizes direct <code>reqwest</code> paths and imports. It can’t rule out every way to access the network in handwritten Rust, so <code>contortionist verify</code> remains inconclusive even on the approved version.</p>
   </section>
-  <section class="example">
+  <section class="example" id="local">
     <span class="eyebrow">03 / Intra-system</span>
     <h2>Calculate a price within one system</h2>
-    <p>In the Rust model, three modules belong to a single system called Store. The <code>checkout</code> module calls <code>quote</code>, which calls <code>subtotal</code>. If checkout skips the quote and calls subtotal directly, verification fails.</p>
-    <p>The mixed version puts five independent paths in Store: a JavaScript kiosk, TypeScript checkout, Java orders, Rust quotes and Bend offers. Each calls a helper in its own language. All five local paths can be verified.</p>
-    <p>Download the model: <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/intra-mixed.c4.example" download="architecture.c4">Five languages</a></p>
+    <p>In the Rust model, checkout, cart and pricing belong to one system called Store. The generated checkout calls <code>crate::cart::subtotal(x)</code>. Calling <code>crate::pricing::cost(x)</code> instead fails verification.</p>
+    <p>The mixed version puts four independent paths in Store: TypeScript checkout, Java orders, Rust quotes and Bend offers. Each calls a helper in its own language.</p>
+    <p>Download the model: <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/intra-mixed.c4.example" download="architecture.c4">Four languages</a></p>
   </section>
-  <section class="example">
+  <section class="example" id="remote">
     <span class="eyebrow">04 / Inter-system</span>
     <h2>Request a price from another system</h2>
-    <p>Move <code>quote</code> and <code>subtotal</code> into a separate system called Pricing. The Store system must now request a quote from Pricing instead of importing <code>quote</code> directly. The model marks that link as <code>remote</code>, even when both systems use Rust.</p>
+    <p>Move pricing into a separate system called Catalog. The cart must now request a price from Catalog instead of calling <code>crate::pricing::cost(x)</code> directly. The model marks that link as <code>remote</code>, even when both systems use Rust.</p>
     <p>In the mixed version, TypeScript checkout contacts Java orders within Store. Orders then contacts the Rust quote service in Pricing. Both links cross processes, but only the second crosses systems.</p>
-    <p>Download the model: <a href="examples/inter-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/inter-mixed.c4.example" download="architecture.c4">Five languages</a></p>
+    <p>Download the model: <a href="examples/inter-rust.c4.example" download="architecture.c4">Rust</a> · <a href="examples/inter-mixed.c4.example" download="architecture.c4">Four languages</a></p>
   </section>
   <section class="example" id="run">
     <span class="eyebrow">Try the models</span>
     <h2>Run the CLI</h2>
-    <p><a href="https://github.com/cdaringe/contortionist#install-the-cli">Install Contortionist</a>, then save any one of the four models as <code>architecture.c4</code> in an empty directory. Run these commands there:</p>
+    <p><a href="https://github.com/cdaringe/contortionist#install-the-cli">Install Contortionist</a>, then save one of the models from examples 03 or 04 as <code>architecture.c4</code> in an empty directory. Run these commands there:</p>
     <pre><code>contortionist generate --local-only .
 contortionist check .
 contortionist view . &gt; ../report.c4
@@ -53,10 +70,11 @@ contortionist verify .</code></pre>
     <p>Both intra-system examples pass. In the inter-system examples, generation skips remote connections and verification exits with an inconclusive result. Open the report in LikeC4 to see which connections are unverified.</p>
   </section>
   <section class="example">
-    <span class="eyebrow">Planned / Multiple repositories</span>
-    <h2>One design across repositories</h2>
-    <p>What if Checkout, Cart and Pricing ship separately? A future example will compare their dependencies against a shared design and show which repository introduced a forbidden connection.</p>
-    <p>Today, Contortionist checks one directory at a time. It can show connections between services, but it can’t yet verify them.</p>
+    <span class="eyebrow">05 / Rust module boundaries</span>
+    <h2>Contortionist checks itself</h2>
+    <p>One part of Contortionist reads source files. Another draws the results. The two communicate through a report, so the drawing code doesn’t need to know how each language works.</p>
+    <p>If the drawing code starts calling the source analyzer directly, Contortionist flags that dependency even if the diagram looks identical.</p>
+    <a class="arrow" href="guide.html#repository">Check the repository →</a>
   </section>
 </main>
 <footer><span>Contortionist</span><a href="what/">What is Contortionist? →</a></footer>

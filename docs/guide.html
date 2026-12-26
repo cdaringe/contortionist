@@ -27,42 +27,56 @@
 }
 model {
   Checkout = typescript 'Checkout' {
-    metadata { body 'arithmetic' }
+    metadata { operation 'total' body 'arithmetic' }
   }
-  Cart = typescript 'Cart'
+  Cart = typescript 'Cart' {
+    metadata { operation 'subtotal' }
+  }
   Pricing = typescript 'Pricing' {
-    metadata { body 'arithmetic' }
+    metadata { operation 'cost' body 'arithmetic' }
   }
   Checkout -[calls]-&gt; Cart
   Cart -[calls]-&gt; Pricing
 }
 views { view checkout { include * } }
 </code></pre>
-  <p>The <code>arithmetic</code> setting lets you edit the return expression, not the module around it. Cart has no such permission: for now it passes the count along unchanged.</p>
+  <p><code>operation</code> names the one function each module exports. Read the first arrow as “<code>Checkout.total</code> must call <code>Cart.subtotal</code>.” The second requires <code>Cart.subtotal</code> to call <code>Pricing.cost</code>. A caller doesn’t inherit its dependencies’ permissions: Checkout cannot call Pricing.</p>
+  <p><code>body 'arithmetic'</code> lets you edit a return expression while keeping the required calls. Only Checkout and Pricing have that permission.</p>
   <h2>2. Generate the three modules</h2>
   <pre><code>contortionist generate .</code></pre>
-  <p>Edit only the two arithmetic expressions so the files look like this. Keep the final newline in each file. The <code>.js</code> import paths in the TypeScript source refer to the modules after compilation.</p>
+  <p>Open <code>Checkout.ts</code>. The generator has already satisfied the first arrow: it imported Cart and wrote <code>return Cart.subtotal(x);</code>. Here <code>x</code> is the item count. Imports point directly at the TypeScript source files.</p>
+  <p>Edit only the two arithmetic expressions as shown below. Keep the final newline in each file.</p>
   <h3>Pricing.ts</h3>
-  <p>Each item costs $12.</p>
-  <pre><code id="Pricing">export function run(x: number): number { return (x * 12); }
+  <p>Replace <code>return x;</code> with the cost of the items at $12 each.</p>
+  <pre><code id="Pricing">export function cost(x: number): number {
+  return (x * 12);
+}
 </code></pre>
   <h3>Cart.ts</h3>
   <p>Leave this generated file alone. Cart is the only caller of Pricing.</p>
-  <pre><code id="Cart">import { run as run_Pricing } from './Pricing.js';
-export function run(x: number): number { return run_Pricing(x); }
+  <pre><code id="Cart">import * as Pricing from './Pricing.ts';
+export function subtotal(x: number): number {
+  return Pricing.cost(x);
+}
 </code></pre>
   <h3>Checkout.ts</h3>
-  <p>Checkout adds $5 for shipping to the subtotal it receives from Cart.</p>
-  <pre><code id="Checkout">import { run as run_Cart } from './Cart.js';
-export function run(x: number): number { return (run_Cart(x) + 5); }
+  <p>Keep the call to <code>Cart.subtotal(x)</code> and add $5 to its result for shipping.</p>
+  <pre><code id="Checkout">import * as Cart from './Cart.ts';
+export function total(x: number): number {
+  return (Cart.subtotal(x) + 5);
+}
 </code></pre>
   <h2 id="verify">3. Verify the code against the design</h2>
   <pre><code>contortionist verify .</code></pre>
   <p>Expect <strong>3 files, 2 observed dependencies</strong>. The CLI checks the inventory, the generated boundaries and the allowed expression syntax. It doesn’t run checkout or prove the price is right: changing 12 to 13 would still fit the architecture.</p>
-  <h2>4. Take a shortcut</h2>
-  <p>Replace <code>Checkout.ts</code> with this version and run <code>contortionist verify .</code> again.</p>
-  <pre><code id="shortcut">import { run as run_Pricing } from './Pricing.js';
-export function run(x: number): number { return (run_Pricing(x) + 5); }
+  <h2>4. Test the call rule</h2>
+  <p>First, leave the import alone and replace the return line in <code>Checkout.ts</code> with <code>return ((x * 12) + 5);</code>. Run <code>contortionist verify .</code> again. Importing Cart makes its function available, but never calls it. The verifier reports:</p>
+  <pre><code>Checkout.ts:3: missing required call Cart.subtotal</code></pre>
+  <p>Now replace <code>Checkout.ts</code> with this shortcut and verify again. It calls Pricing instead of Cart.</p>
+  <pre><code id="shortcut">import * as Pricing from './Pricing.ts';
+export function total(x: number): number {
+  return (Pricing.cost(x) + 5);
+}
 </code></pre>
   <p>The arithmetic still gives $41. Verification now fails. Among the diagnostics:</p>
   <pre><code>Checkout.ts:1: forbidden dependency Checkout -&gt; Pricing
@@ -72,6 +86,13 @@ missing dependency Checkout -&gt; Cart</code></pre>
   <pre><code>contortionist view . &gt; ../checkout-report.c4</code></pre>
   <p>Open the report in LikeC4 or <a href="how-it-works/#diff">see the rendered diff</a>. Restore the original <code>Checkout.ts</code> from step 2 and run <code>contortionist verify .</code> again. You should see the same two dependencies as in step 3.</p>
   <p>Download the reports: <a href="normal.c4" download>original design and code</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
+  <h2 id="rust">Try the same change in Rust</h2>
+  <p>Save the <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust model</a> as <code>architecture.c4</code> in a new, empty directory. Run <code>contortionist generate .</code> there. The three files are sibling Rust modules. In <code>pricing.rs</code>, replace the body <code>x</code> with <code>(x * 12)</code>. Leave <code>cart.rs</code> as generated. Add shipping in <code>checkout.rs</code>:</p>
+  <pre><code id="rust-checkout">pub fn total(x: u32) -&gt; u32 {
+    (crate::cart::subtotal(x) + 5)
+}
+</code></pre>
+  <p>Run <code>contortionist verify .</code>. It passes. Now replace <code>crate::cart::subtotal(x)</code> with <code>crate::pricing::cost(x)</code>. Verification flags the direct dependency at <code>checkout.rs:2</code>. The same principle can <a href="examples.html#api-client">keep HTTP requests inside a Rust API client</a>.</p>
   <h2 id="repository">Check Contortionist itself</h2>
   <p>In a clean checkout of the Contortionist repository, inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">architecture model</a> and run the structural check:</p>
   <pre><code>contortionist check .</code></pre>

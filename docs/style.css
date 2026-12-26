@@ -82,10 +82,16 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
 .article pre { overflow: auto; padding: 18px 22px; margin: 14px 0 20px; border-left: 2px solid var(--green); background: #edf1ec; }
 .article pre code { display: block; width: max-content; }
 .article .scene { height: 220px; margin: 26px 0; border: 1px solid var(--line); }
-.process { padding: 0; list-style: none; counter-reset: steps; }
-.process li { position: relative; border-top: 1px solid var(--line); padding: 18px 0 18px 46px; color: var(--gray); }
-.process li::before { counter-increment: steps; content: counter(steps, decimal-leading-zero); position: absolute; left: 0; font: 14px/1.8 var(--mono); color: var(--green); }
-.process strong { color: var(--ink); }
+.outcomes { width: 100%; margin: 26px 0; text-align: left; border-collapse: collapse; }
+.outcomes caption { text-align: left; margin-bottom: 10px; font-weight: 600; }
+.outcomes th, .outcomes td { border-bottom: 1px solid var(--line); padding: 12px; }
+.outcomes thead { background: #edf1ec; font-size: .9em; }
+.outcomes tbody th { width: 46%; font-weight: 400; }
+.outcomes code { display: block; overflow-wrap: anywhere; }
+.outcomes td { color: var(--green); font-weight: 600; }
+.outcomes td.failed { color: var(--warn); }
+.verification { margin: 24px 0 8px; border-block: 1px solid var(--line); padding: 18px 0; }
+.verification summary { color: var(--green); font-weight: 600; cursor: pointer; }
 .eyebrow { color: var(--green); }
 .example { border-top: 1px solid var(--line); padding: 28px 0 36px; }
 .example h2 { margin-top: 10px; }
@@ -130,6 +136,10 @@ code { font: .9em/1.65 var(--mono); color: var(--green); }
   .comparison > div + div { border: 0; border-top: 1px solid var(--line); }
   .comparison h3 { margin-bottom: 4px; }
   .controls { align-items: start; flex-direction: column; gap: 12px; }
-  footer { margin-top: 52px; }
+  footer { margin-top: 52px; gap: 12px; flex-wrap: wrap; }
   .article pre { padding: 14px; }
+  .article pre code { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .outcomes { font-size: 14px; }
+  .outcomes th, .outcomes td { padding: 10px 5px; }
+  .outcomes code { font-size: 12px; }
 }

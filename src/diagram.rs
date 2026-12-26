@@ -76,6 +76,10 @@ pub fn render(model: &Model, r: &Report) -> String {
                 "FORBIDDEN"
             } else if !actual && mode == "diff" {
                 "MISSING"
+            } else if model.nodes[b].operation != "run"
+                && (mode == "desired" || !r.invalid.contains(a))
+            {
+                &model.nodes[b].operation
             } else {
                 "calls"
             };

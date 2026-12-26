@@ -1,0 +1,22 @@
+specification {
+  element rust
+  relationship calls
+}
+model {
+  orders = rust 'Orders' {
+    metadata {
+      functions 'status'
+      reviewed '181860c5dd45022aed346eb4b3e029a81d1ade224b7491b91004fa79a0c36049'
+    }
+  }
+  api_client = rust 'API client' {
+    metadata {
+      functions 'fetch_status'
+      allows 'network'
+      reviewed '64750234128c36882c65a5b44b9d9f4759994c6180b293801010d66067252b1e'
+    }
+  }
+
+  orders -[calls]-> api_client 'fetch order status'
+}
+views { view overview { include * } }

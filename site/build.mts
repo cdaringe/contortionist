@@ -15,7 +15,8 @@ const work = mkdtempSync(join(tmpdir(), 'contortionist-build-'));
 const target = process.env.CARGO_TARGET_DIR ? resolve(process.env.CARGO_TARGET_DIR) : join(work, 'target');
 const cli = join(target, 'debug', 'contortionist');
 const likec4 = join(work, 'node_modules', 'likec4', 'bin', 'likec4.mjs');
-const modules = ['Checkout', 'Cart', 'Pricing'];
+const operations: Record<string, string> = { Checkout: 'total', Cart: 'subtotal', Pricing: 'cost' };
+const modules = Object.keys(operations);
 const guide = readFileSync(join(docs, 'guide.html'), 'utf8');
 const snippet = guide.match(/<code id="spec">([\s\S]*?)<\/code>/)?.[1];
 if (!snippet) throw Error('Missing architecture example in guide.html');
@@ -62,10 +63,11 @@ function stagePlayback(): void {
   for (const name of [...modules, 'shortcut']) {
     copyFileSync(join(docs, 'demo', name + '.ts'), join(demo, `impl-${name}.ts`));
     const component = name === 'shortcut' ? 'Checkout' : name;
+    const operation = operations[component];
     writeFileSync(join(demo, name + '.ts'), `
-      import { run as implementation } from './impl-${name}.js';
-      import { instrument } from '../trace.js';
-      export const run = instrument('${component}', implementation);
+      import { ${operation} as implementation } from './impl-${name}.ts';
+      import { instrument } from '../trace.ts';
+      export const ${operation} = instrument('${component}', implementation);
     `);
   }
 }

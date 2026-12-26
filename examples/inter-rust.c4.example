@@ -4,11 +4,15 @@ specification {
   relationship remote
 }
 model {
-  checkout = rust 'Checkout' { metadata { system 'Store' } }
-  quote = rust 'Quote' { metadata { system 'Pricing' } }
-  subtotal = rust 'Subtotal' { metadata { system 'Pricing' } }
+  checkout = rust 'Checkout' {
+    metadata { system 'Store' operation 'total' body 'arithmetic' }
+  }
+  cart = rust 'Cart' { metadata { system 'Store' operation 'subtotal' } }
+  pricing = rust 'Pricing' {
+    metadata { system 'Catalog' operation 'cost' body 'arithmetic' }
+  }
 
-  checkout -[remote]-> quote
-  quote -[calls]-> subtotal
+  checkout -[calls]-> cart
+  cart -[remote]-> pricing
 }
 views { view overview { include * } }

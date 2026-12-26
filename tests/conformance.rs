@@ -34,13 +34,6 @@ fn boundaries() {
             "class Log { void log() { System.out.println(1); } }",
         ),
         (
-            "javascript",
-            "js",
-            "import './Other.js';",
-            "function another() {}",
-            "console.log(1);",
-        ),
-        (
             "typescript",
             "ts",
             "import './Other.js';",
@@ -94,7 +87,6 @@ fn boundaries() {
 fn arithmetic_contracts() {
     for (lang, ext, call) in [
         ("rust", "rs", "crate::Leaf::run(x)"),
-        ("javascript", "js", "run_Leaf(x)"),
         ("typescript", "ts", "run_Leaf(x)"),
         ("java", "java", "Leaf.run(x)"),
         ("bend", "bend", "Leaf.run(x)"),
@@ -152,6 +144,41 @@ fn arithmetic_contracts() {
 }
 
 #[test]
+fn named_operations() {
+    for (lang, ext, call) in [
+        ("rust", "rs", "crate::Cart::subtotal(x)"),
+        ("typescript", "ts", "Cart.subtotal(x)"),
+        ("java", "java", "Cart.subtotal(x)"),
+        ("bend", "bend", "Cart.subtotal(x)"),
+    ] {
+        let d = tempdir().unwrap();
+        let root = d.path();
+        let spec = format!(
+            "specification {{ element {lang} relationship calls }}
+             model {{
+               Checkout = {lang} 'Checkout' {{ metadata {{ operation 'total' body 'arithmetic' }} }}
+               Cart = {lang} 'Cart' {{ metadata {{ operation 'subtotal' }} }}
+               Checkout -[calls]-> Cart
+             }}"
+        );
+        let model = root.join("architecture.c4");
+        fs::write(&model, &spec).unwrap();
+        run(root, "generate", true);
+        run(root, "verify", true);
+        let path = root.join(format!("Checkout.{ext}"));
+        let generated = fs::read_to_string(&path).unwrap();
+        assert!(generated.contains("total(") && generated.contains(call));
+        assert!(run(root, "view", true).contains("'subtotal'"));
+        fs::write(&path, generated.replace(call, "x")).unwrap();
+        assert!(run(root, "verify", false).contains("missing required call"));
+        fs::write(&path, generated.replace("subtotal", "unrelated")).unwrap();
+        assert!(run(root, "verify", false).contains("undeclared call"));
+        fs::write(&model, spec.replace("subtotal", "bad.name")).unwrap();
+        assert!(run(root, "generate", false).contains("invalid operation name"));
+    }
+}
+
+#[test]
 fn remote_is_not_a_local_call() {
     let d = tempdir().unwrap();
     let spec = d.path().join("architecture.c4");
@@ -168,9 +195,9 @@ fn remote_is_not_a_local_call() {
 fn system_examples() {
     for (spec, files, calls, remotes) in [
         (include_str!("../examples/intra-rust.c4.example"), 3, 2, 0),
-        (include_str!("../examples/intra-mixed.c4.example"), 10, 5, 0),
+        (include_str!("../examples/intra-mixed.c4.example"), 8, 4, 0),
         (include_str!("../examples/inter-rust.c4.example"), 3, 1, 1),
-        (include_str!("../examples/inter-mixed.c4.example"), 10, 5, 4),
+        (include_str!("../examples/inter-mixed.c4.example"), 8, 4, 3),
     ] {
         let d = tempdir().unwrap();
         let root = d.path();
@@ -211,12 +238,12 @@ fn system_boundaries() {
         assert!(run(root, "generate --local-only", false).contains(message));
     }
 
-    // Moving quote into Pricing must not silently remove the old local call.
+    // Moving pricing into Catalog must not silently remove the old local call.
     fs::write(&path, include_str!("../examples/intra-rust.c4.example")).unwrap();
     run(root, "generate", true);
     fs::write(&path, spec).unwrap();
     assert!(run(root, "generate --local-only", false).contains("refusing to overwrite"));
-    assert!(run(root, "check", false).contains("forbidden dependency checkout -> quote"));
+    assert!(run(root, "check", false).contains("forbidden dependency cart -> pricing"));
 }
 
 #[test]

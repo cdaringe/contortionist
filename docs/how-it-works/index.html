@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="Learn how Contortionist generates modules from an architecture model, compares the design with source code and reports unexpected changes.">
+  <meta name="description" content="Follow one design rule from architecture.c4 into generated TypeScript, then compare three edits to see what Contortionist verifies and what a test must check.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
   <script type="module" src="../diagram.js"></script>
@@ -16,41 +16,67 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">An architecture model describes the modules in a system and how they call one another. Contortionist uses that model twice: first to generate the modules, then to check that the code still follows the design as you change it.</p>
+  <p class="dek">You write down which parts of your program should call each other. Contortionist writes the code that connects them. Later, it can tell you when a change breaks one of those connections or adds one you didn’t ask for.</p>
 
-  <h2>Why keep the design separate from the code?</h2>
-  <p>A diagram drawn from source code can show that one module calls another. It can’t tell you whether that call belongs there. For that, you need a record of what you intended to build.</p>
-  <p>Contortionist reads that record from <code>architecture.c4</code>, a text file written in <a href="https://likec4.dev/">LikeC4</a>. It names each module, specifies its language and lists the calls it must make. You can review those decisions before any code exists.</p>
+  <h2>Why check the connections?</h2>
+  <p>Imagine a shopper buying three $12 items. The shopping cart shows $36. With $5 shipping, checkout should charge <strong>$41</strong>.</p>
+  <p>Checkout could ask the cart for the subtotal, or it could look up the item prices itself. Both approaches give $41 today. Now suppose the store introduces a $6 discount in the cart. The first approach charges $35. The second still charges $41.</p>
+  <p>To keep the two screens consistent, you make a design decision: <strong>Checkout must get its subtotal from Cart, never directly from Pricing.</strong></p>
 
-  <h2>How a relationship becomes code</h2>
-  <p>Consider an online store. A shopper who sees a discount in their cart should see the same discount at checkout. One way to keep the two screens consistent is to calculate the subtotal in one place.</p>
-  <p>In this design, <strong>Checkout</strong> asks <strong>Cart</strong> for the subtotal. Cart gets the cost of the items from <strong>Pricing</strong>. Here’s the part of the model that connects those three modules. Each arrow points from the caller to the module it calls.</p>
-  <pre><code>Checkout -[calls]-&gt; Cart
+  <h2>What you write</h2>
+  <p>In <code>architecture.c4</code>, you name each module and the function it provides. Here’s an excerpt from the <a href="../guide.html#spec">store’s model</a>:</p>
+  <pre><code>Cart = typescript 'Cart' {
+  metadata { operation 'subtotal' }
+}
+
+Checkout -[calls]-&gt; Cart
 Cart -[calls]-&gt; Pricing</code></pre>
-  <p>For a TypeScript project, <code>contortionist generate</code> creates a file for each module. The first arrow gives <code>Checkout.ts</code> an import of Cart and a function that calls it:</p>
-  <pre><code>import { run as run_Cart } from './Cart.js';
-export function run(x: number): number { return run_Cart(x); }</code></pre>
-  <p>The generator knows where Checkout gets the subtotal, but it doesn’t know what to charge for shipping. In this example, the model marks Checkout’s arithmetic as editable. A developer can add a $5 shipping fee by changing the return expression to <code>(run_Cart(x) + 5)</code>.</p>
+  <p>The <code>operation</code> gives Cart’s function a name: <code>subtotal</code>. The first arrow requires Checkout to call that function. The second requires Cart to call Pricing. It doesn’t give Checkout permission to call Pricing directly.</p>
 
-  <h2>Which changes affect the design?</h2>
-  <p><code>contortionist verify</code> lists the files on disk so it can find missing modules and unexpected additions. It then reconstructs the expected source in memory and compares it with the files on disk. Where the model permits an edit, the verifier checks the expression’s syntax and the calls it makes instead of requiring an exact match.</p>
-  <p>Consider two possible edits to Checkout:</p>
-  <ul>
-    <li><strong>Raise shipping to $7.</strong> Changing <code>+ 5</code> to <code>+ 7</code> passes verification. The calculation changed, but Checkout still calls Cart. A separate test should check whether $7 is the right fee.</li>
-    <li><strong>Get prices directly from Pricing.</strong> This fails verification. Checkout has dropped a required call to Cart and added a call the model doesn’t allow. On a day with no discounts the total could still be correct.</li>
-  </ul>
+  <h2>What Contortionist generates</h2>
+  <p>In this TypeScript example, <code>contortionist generate</code> creates three files: <code>Checkout.ts</code>, <code>Cart.ts</code> and <code>Pricing.ts</code>. The first arrow becomes an import and a call in <code>Checkout.ts</code>:</p>
+  <pre><code id="generated-checkout">import * as Cart from './Cart.ts';
+export function total(x: number): number {
+  return Cart.subtotal(x);
+}
+</code></pre>
+  <p>The <code>import</code> makes Cart available. <strong>The call <code>Cart.subtotal(x)</code> satisfies the rule.</strong> It passes the item count, <code>x</code>, to Cart and returns the subtotal unchanged. Keeping the import but removing the call fails verification.</p>
 
-  <h2 id="diff">What the report shows</h2>
-  <p><code>contortionist view</code> produces three diagrams. <strong>Desired</strong> shows the relationships in the model. <strong>Observed</strong> shows the dependencies found in the source. <strong>Diff</strong> compares the two. Here’s the diff for the direct call to Pricing:</p>
+  <p>The <a href="../guide.html#rust">Rust version</a> expresses the same rule without a separate import. The function call names the module directly:</p>
+  <pre><code id="generated-rust">pub fn total(x: u32) -&gt; u32 {
+    crate::cart::subtotal(x)
+}
+</code></pre>
+
+  <h2>Where the business logic goes</h2>
+  <p>Back in TypeScript, the model allows arithmetic edits in Pricing and Checkout. You set the unit price in <code>Pricing.cost</code> to $12. To add shipping, change just the return line in <code>Checkout.total</code>:</p>
+  <pre><code>return (Cart.subtotal(x) + 5);</code></pre>
+  <p>Now <code>Checkout.total(3)</code> asks Cart for a subtotal of $36 and adds $5. A test can run that function and check the total. <code>contortionist verify</code> reads the code and checks whether it makes the required call. These checks catch different mistakes.</p>
+
+  <table class="outcomes">
+    <caption>Three versions of Checkout, before any discount</caption>
+    <thead><tr><th scope="col">Calculation</th><th scope="col">Test: $41 total?</th><th scope="col">Verify: follows design?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Use Cart, add $5 <code>(Cart.subtotal(x) + 5)</code></th><td>Pass · $41</td><td>Pass</td></tr>
+      <tr><th scope="row">Use Cart, add $7 <code>(Cart.subtotal(x) + 7)</code></th><td class="failed">Fail · $43</td><td>Pass</td></tr>
+      <tr><th scope="row">Call Pricing directly, add $5 <code>(Pricing.cost(x) + 5)</code></th><td>Pass · $41</td><td class="failed">Fail</td></tr>
+    </tbody>
+  </table>
+  <p>A wrong fee changes the total without breaking the call rule. Skipping Cart breaks the rule without changing today’s total. That’s how verification catches the shortcut <em>before the store offers its first discount</em>.</p>
+
+  <h2 id="diff">What to do when verification fails</h2>
+  <p>For the last row, <code>contortionist view</code> shows the difference between the model and the code. One shortcut explains both labels in this diagram:</p>
   <div class="scene" id="scene" data-variant="bypass" data-view="diff" aria-label="Checkout shortcut diff">Checkout → Cart is missing. Checkout → Pricing is forbidden. Cart → Pricing remains.</div>
-  <p>The missing arrow and the forbidden arrow both come from one edit to Checkout. Cart still imports Pricing, so that connection remains in the diagram even though the new checkout path never runs Cart. You can see the difference between source dependencies and a running program in the <a href="../#checkout">interactive demo</a>.</p>
-  <p>If the shortcut was accidental, restoring the call to Cart fixes both findings. If you want to change how the store calculates prices, you can propose a new model and review the code against it. Verification never changes the model to match the code.</p>
+  <p><strong>Missing:</strong> Checkout no longer calls Cart. <strong>Forbidden:</strong> Checkout now calls Pricing directly. Restoring the import and call to Cart fixes both. If the new connection was intentional, review the proposed change to <code>architecture.c4</code> instead. Contortionist never rewrites the design to match the code.</p>
 
-  <h2>Where the checks stop</h2>
-  <p>Strict verification works for generated modules with narrowly defined edits. For existing handwritten code, <code>contortionist check</code> can detect changes to reviewed files and flag dependencies it recognizes. It reports gaps in what it can establish. A structural check can pass with those gaps; strict verification cannot.</p>
-  <p>For example, a model can describe a request from one service to another. The source check can’t establish that the request actually happened. The <a href="../examples.html">multi-language examples</a> show how the report marks those connections.</p>
-  <a class="arrow primary" href="../guide.html">Build and verify the checkout example <span aria-hidden="true">→</span></a>
+  <details class="verification">
+    <summary>How does the verifier know what can change?</summary>
+    <p>It lists the files on disk to find missing or unexpected files, then reconstructs the expected modules in memory. Generated source must match exactly except where the model explicitly allows an edit. For example, <code>body 'arithmetic'</code> lets you change a return expression, but the verifier still checks its syntax and required calls.</p>
+    <p>For handwritten files, <code>contortionist check</code> can flag changes to reviewed code and report dependencies it recognizes. It can pass with gaps in coverage. Strict verification can’t. For example, a <a href="../examples.html">remote service connection</a> in the model doesn’t prove that a request actually went over the network.</p>
+  </details>
+  <p>For an example in an existing Rust codebase, see <a href="../examples.html#api-client">how to require an internal API client instead of direct HTTP calls</a>.</p>
+  <a class="arrow primary" href="../guide.html">Build and verify this example <span aria-hidden="true">→</span></a>
 </main>
-<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
+<footer><span>Contortionist</span><a href="../#checkout">Run checkout in your browser →</a></footer>
 </body>
 </html>

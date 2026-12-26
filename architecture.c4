@@ -18,7 +18,7 @@ model {
     metadata {
       path 'src/model.rs'
       functions 'valid_id parse'
-      reviewed 'afbcce1cb64a1a89824e8638e8159ee07e26935d1e1d9f71e332dc45f6cef800'
+      reviewed 'cacbb26e8c6209d24c3b968c58e6e8cd06d82999f31162eb06d30b0492785ff0'
     }
   }
   generate = rust 'Boundary generator' {
@@ -26,7 +26,7 @@ model {
       path 'src/generate.rs'
       functions 'boundary source validate write_missing'
       allows 'filesystem'
-      reviewed '95ce0fc82279bc81777425f51ddd60dd33419a0417035dfd38d5c141b9e0f368'
+      reviewed '8f41073155ce60728e1862e838e4d8079c059a37a7a617580d78912aec74ec49'
     }
   }
   arithmetic = rust 'Arithmetic expression verifier' {
@@ -40,7 +40,7 @@ model {
     metadata {
       path 'src/observe.rs'
       functions 'scan visit_path visit_signature visit_use_path'
-      reviewed 'e084a2f128ba8fff80d165a99457fa06e858c75e8304e112f509e0a500eeafd5'
+      reviewed '29f25c58804614a5f922b0ca4339904c3eb0364d549cb3806fe49db1a08a1705'
     }
   }
   verify = rust 'Inventory and conformance' {
@@ -48,22 +48,22 @@ model {
       path 'src/verify.rs'
       functions 'inventory check'
       allows 'filesystem'
-      reviewed '2e85505f37302d22c399213e3ab63f7dafad9ae976d60cedf2468986a0cab21e'
+      reviewed '441e02d5202612c2127727de78a18dbd616513aca276471b1f8b82c803e67c76'
     }
   }
   diagram = rust 'LikeC4 renderer' {
     metadata {
       path 'src/diagram.rs'
       functions 'label render'
-      reviewed 'e1d6f6c972a6765e2e1b8fdcddf5138a90bc2560e08078319baef52d6327b5e0'
+      reviewed '75c42a6c865cd67e0bf5bd491581835d7296b41d4f3f1e89dbbc466c235ae885'
     }
   }
   tests = rust 'CLI mutation tests' {
     metadata {
       path 'tests/conformance.rs'
-      functions 'run boundaries arithmetic_contracts remote_is_not_a_local_call system_examples system_boundaries reviewed_code_is_not_proof'
+      functions 'run boundaries arithmetic_contracts named_operations remote_is_not_a_local_call system_examples system_boundaries reviewed_code_is_not_proof'
       allows 'filesystem process'
-      reviewed '8751f698b33deba854f14f2ba951ae5873660f0dbf680451ec13563e7e7603db'
+      reviewed '110b2c8b74aae66ad144e421627883e00f43ffed957552d17419782060a6f88f'
     }
   }
   manifest = asset 'Cargo.toml' {
@@ -87,46 +87,68 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed '8a69761f883b0c7bed978aeacf0dfc67851cf01a7208d15c1ed8f646e9c9fc6f'
+      reviewed '96f1b4b26a80a9b5293eabad6ce890799d2cdd713b6e4afaecf0093d721ccd1f'
     }
   }
   intraRust = asset 'Intra-system Rust example' {
     metadata {
       path 'examples/intra-rust.c4.example'
-      reviewed '9c225389ec735ee74f0f0d4937bb4bdd70de18a91477c3002b3378e4299ee3ed'
+      reviewed 'ca271e07eec820cf258f97cb188802d519f23c6f0016cea89397768360cdb1bd'
     }
   }
   intraMixed = asset 'Intra-system mixed example' {
     metadata {
       path 'examples/intra-mixed.c4.example'
-      reviewed 'e6032aaa1fff511dbc49da5ab54dbfcdf892fe288feb45bb861a774927056409'
+      reviewed 'effd89c9cc71d4bebd95d19ecb45b81c917f649f4973fa3bc44796f93765a149'
     }
   }
   interRust = asset 'Inter-system Rust example' {
     metadata {
       path 'examples/inter-rust.c4.example'
-      reviewed '75eebac2ba1b1492fbb03ba695591f91cad3d8f2af82c3cf43e0f9971f0f3299'
+      reviewed '443b1638eecda4c0b8298edbca0be41adbae3dcd9c88258b2016ecb5cf3dcb1b'
     }
   }
   interMixed = asset 'Inter-system mixed example' {
     metadata {
       path 'examples/inter-mixed.c4.example'
-      reviewed '91993657d362ca14ad963e04733fecc778d8c787403753acb4de29ff9f101ee6'
+      reviewed '42fb503762147f44eead8014c24021116aee9b212f39ecd3984047f9c865773a'
     }
   }
+  clientPolicy = asset 'Rust API client policy' {
+    metadata {
+      path 'examples/api-client/architecture.c4.example'
+      reviewed '63a6189ca06d42ad480bbfe6f94b0748dbc4ad850eaf2465b4abffbc09c3019c'
+    }
+  }
+  orders = rust 'Orders example' {
+    metadata {
+      path 'examples/api-client/orders.rs'
+      functions 'status'
+      reviewed '181860c5dd45022aed346eb4b3e029a81d1ade224b7491b91004fa79a0c36049'
+    }
+  }
+  api_client = rust 'API client example' {
+    metadata {
+      path 'examples/api-client/api_client.rs'
+      functions 'fetch_status'
+      allows 'network'
+      reviewed '64750234128c36882c65a5b44b9d9f4759994c6180b293801010d66067252b1e'
+    }
+  }
+  orders -[calls]-> api_client 'fetch order status'
   requirements = asset 'Requirements' {
     metadata {
       path 'REQUIREMENTS.md'
-      reviewed '431cd0d42c162be117f147327bdfa3d9e119577c2b7d3af85d1a276284171943'
+      reviewed 'ecea128a3dc0ac77270d117b095674f98c01196fe073055d78e2b08cf6377d6a'
     }
   }
 
   documentation = rust 'Documentation tests' {
     metadata {
       path 'tests/docsite.rs'
-      functions 'snippet documented_cli guide_walkthrough'
+      functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '34e6b435ddb04d76b3924792d921b7f05536f185423fa377641238fdc7855c8e'
+      reviewed '06175f78bf8dc0b7a7e70f23c1761717f99d426780f612e04ebd4e0f7f6a5e85'
     }
   }
   homepage = asset 'Homepage' {
@@ -144,25 +166,25 @@ model {
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed '3fb2730b172dea2144bcca75cb5dcd6583d4e4b2da8622897ea57779b489dee0'
+      reviewed '2d31006e9c67604ae325bc97b2a4eeffcad5d7f41c3c0fe3a8f18c25d0ab218d'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '3d9481003ba7bd069f9e426aac3dfc114b2bd98c97ae2a20c9c2af2f8a92e3eb'
+      reviewed 'ea9210547bd767862f4f8b999ac027dd30c92b18f2eb60aab48f3136e27c0292'
     }
   }
   examples = asset 'Examples' {
     metadata {
       path 'docs/examples.html'
-      reviewed '633d3d2bbbf97dbdcd727f496e6de9f282f994d8b68726e0b330c39e70992edd'
+      reviewed '3a6f490995ec9f648e56158bb04f9338285183b60e2333fa99c7018a28ce2e52'
     }
   }
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '78eb90d6c386f037c6df8ac15f75abc39721fde4ff7af4b89abf4ae4ecf5d28a'
+      reviewed '44b0020e264cc7979dc964a9c85e6ab89d80763c4a48a93c3fa5f96e12fcc9db'
     }
   }
   mark = asset 'Logo' {
@@ -198,13 +220,13 @@ model {
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
       path 'site/build.mts'
-      reviewed '2631463249a05fedb495fbf76acabfd7e2232b048c55c9103a4fc240a00a2ba6'
+      reviewed '418b00fb71835371d9f3c4f4ca296e1a31196a9afcfaa3198e517e0aeb8f621d'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {
     metadata {
       path 'site/client.tsx'
-      reviewed '57f0b425cfd71b438d68787d656ba0319c860d43c16baaadd76390c5411bb091'
+      reviewed '402239423bb75c951219fbf4b6d0196c893d235a464e3bd8bdf753c5f808e362'
     }
   }
   trace = typescript 'Browser call recorder' {
@@ -216,31 +238,31 @@ model {
   flow = typescript 'Diagram controller' {
     metadata {
       path 'docs/demo/flow.ts'
-      reviewed '5533b5ba854d5841ab025fcab461d1bb822ee8fffd09fd159cc3f36bde250872'
+      reviewed '5fdea6c57ce9abd63376e0e40467c2e7009a925ddd1bde16c28a5391c412eb7c'
     }
   }
   Checkout = typescript 'Checkout' {
     metadata {
       path 'docs/demo/Checkout.ts'
-      reviewed 'a160c39338873d9e940cc2536626af72a30239e0d15ab34a85109d8b8518a15d'
+      reviewed 'a847ab5b5e1e2f4b5e9b7fd08f62ad8b27e2ee80591a37e019958ace0499d6fd'
     }
   }
   Cart = typescript 'Cart' {
     metadata {
       path 'docs/demo/Cart.ts'
-      reviewed '4dbc1ca7f97e44671ccb1e6e2284ea53339ae40fbb17236df22a9986cfc32626'
+      reviewed '8f7a8bec84249b4e55fbf6c9aadf8fbfda725d73de6184959d634c2f0a6cfa00'
     }
   }
   Pricing = typescript 'Pricing' {
     metadata {
       path 'docs/demo/Pricing.ts'
-      reviewed '06bcdaf6fbe059f9ca1e9c68a3b6118fd06cee1cf6c828ea5012519672bbca2e'
+      reviewed '9f42026201498f996839569748f1ad123d4925c05b2958602a33784ea9c4488d'
     }
   }
   shortcut = typescript 'Shortcut fixture' {
     metadata {
       path 'docs/demo/shortcut.ts'
-      reviewed '218e83a22def1a6448f98779c92a254ba851b69b6556dab0e3c6204fef619a63'
+      reviewed '40242ec836bdc2e3999dabecbc54cbb926f47759aa28da6229c06dde5c729992'
     }
   }
   flow -[calls]-> Checkout 'normal checkout'
