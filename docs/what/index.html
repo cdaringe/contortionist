@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What is Contortionist?</title>
-  <meta name="description" content="Architecture-driven development puts product requirements and system design in your hands, even when someone else writes the implementation.">
+  <meta name="description" content="Decide how the parts of your software should work together. Contortionist generates the connections and flags changes to them in code review.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,20 +15,19 @@
 </header>
 <main class="article">
   <h1>What is Contortionist?</h1>
-  <p class="dek">Contortionist is a command-line tool for designing software before you implement it. It generates modules from your design and shows where the code departs from it.</p>
-  <h2>What do you want to control?</h2>
-  <p><strong>Product requirements</strong> describe what people should be able to do. <strong>Architecture</strong> describes how the system delivers it: which parts exist, what each is responsible for, and how they work together.</p>
-  <p>You can hand implementation to a teammate or a coding agent and still make both sets of decisions yourself. Contortionist focuses on the architecture. The design lives separately from the code, so you can propose a different structure before anyone implements it.</p>
-  <h2>One requirement, two designs</h2>
-  <p>Suppose an online store offers 10% off merchandise but still charges full price for shipping. You could calculate the discount on the checkout screen. Or the shopping cart could calculate the discounted subtotal and pass it to checkout, which adds shipping.</p>
-  <p>Both designs can charge the right amount. But if the store also shows a running total while people shop, the second design gives both screens one place to get the same answer. That’s an architectural decision the requirement alone doesn’t settle.</p>
-  <a class="arrow" href="../#checkout">See what happens when checkout skips the cart <span aria-hidden="true">→</span></a>
-  <h2>What changes as the store grows?</h2>
-  <p>If several products need the same discounts, you might introduce a shared Promotions module. Change the design first, then use the new connections to guide implementation and review the result.</p>
-  <h2>What can you use today?</h2>
-  <p>Contortionist generates small, connected modules and compares their source structure with the design. Strict verification covers generated modules with a limited range of handwritten expressions. For general code, it can flag structural changes and report gaps in coverage.</p>
-  <p>You still need separate checks for product behavior. The architecture can require the checkout module to call the cart module. A test with sample prices can tell you whether the discount actually comes to 10%.</p>
-  <a class="arrow primary" href="../how-it-works/">See how it works <span aria-hidden="true">→</span></a>
+  <p class="dek">Contortionist is a command-line tool that lets you specify how the parts of a program should work together. It generates the code that connects them and flags changes to those connections.</p>
+
+  <h2>A familiar code review</h2>
+  <p>A teammate has added a way for customers to look up an order. All the tests pass, but you notice the new code sends its own HTTP request. You leave a comment:</p>
+  <blockquote>“Could you use our API client here? That way, if the request times out, we’ll retry it just like we do everywhere else.”</blockquote>
+  <p>You and your teammate agree on <em>what the feature should do</em>. What got lost along the way was a decision about <em>which part of the program should do it</em>.</p>
+  <p>That division of responsibility is part of your <strong>software architecture</strong>. If the API client handles retries, you can change how often to retry in one place. If every feature makes its own requests, you have to find and update each one.</p>
+
+  <h2>From a review comment to a team rule</h2>
+  <p>With Contortionist, you can record a rule like “Orders must go through the API client” alongside your code. The next time you hand off a feature to a teammate or a coding agent, you can check their work against that rule before merging it.</p>
+  <p>For new code, Contortionist can write the calls between modules for you. For existing code, it can check specific rules, like <a href="../examples.html#api-client">which Rust modules may make HTTP requests</a>, and tell you where its checks are incomplete.</p>
+  <p>And when there’s a good reason to make an exception, you can propose a change to the rule in the same pull request. Nobody has to guess whether the shortcut was intentional.</p>
+  <a class="arrow primary" href="../how-it-works/">See how a rule becomes code <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
 </body>

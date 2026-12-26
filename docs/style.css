@@ -78,6 +78,11 @@ output { font: 14px/1.5 var(--mono); color: var(--green); }
 .article h3 { font: 600 17px var(--mono); margin: 30px 0 8px; }
 .article p { color: var(--gray); margin-top: 16px; }
 .article .dek { margin-bottom: 30px; }
+.article blockquote { margin: 24px 0; padding-left: 20px; border-left: 3px solid var(--green); color: var(--green); font-size: 20px; line-height: 1.4; }
+.call-path { margin: 24px 0; text-align: center; }
+.call-path div { display: flex; justify-content: center; align-items: center; gap: clamp(4px, 2.5vw, 22px); font-size: clamp(16px, 4vw, 26px); color: var(--green); }
+.call-path span { padding: .7em clamp(6px, 2.4vw, 26px); border: 1px solid var(--green); background: #edf1ec; font: 600 clamp(12px, 3vw, 18px)/1.4 var(--mono); }
+.call-path figcaption { margin-top: 12px; font-size: 15px; color: var(--gray); }
 code { font: .9em/1.65 var(--mono); color: var(--green); }
 .article pre { overflow: auto; padding: 18px 22px; margin: 14px 0 20px; border-left: 2px solid var(--green); background: #edf1ec; }
 .article pre code { display: block; width: max-content; }

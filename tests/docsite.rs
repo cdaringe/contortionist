@@ -51,7 +51,11 @@ fn documented_cli() {
 fn guide_walkthrough() {
     let dir = tempdir().unwrap();
     let root = dir.path();
-    fs::write(root.join("architecture.c4"), snippet(GUIDE, "spec")).unwrap();
+    let spec = snippet(GUIDE, "spec");
+    for call in snippet(HOW, "calls").lines() {
+        assert!(spec.lines().any(|line| line.trim() == call));
+    }
+    fs::write(root.join("architecture.c4"), spec).unwrap();
     run(root, "generate", true);
     let checkout = root.join("Checkout.ts");
     assert_eq!(

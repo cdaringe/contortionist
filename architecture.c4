@@ -148,31 +148,31 @@ model {
       path 'tests/docsite.rs'
       functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '3b8e5bc332f5a808c45c57b6b5355f1f8e3884eae800142f80b736b54fd8bc0b'
+      reviewed '32310a248ec5616e70ab06dbebb53890659451a5dbb1046e0f5715056bf969c6'
     }
   }
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed 'e9e4080e169f71d8c93de004059dfd6b0f6d7d4bdc07a81125c15e01e7993c5d'
+      reviewed 'ef881a5c4523afaab94cc0e014e363a18ac6eca88408c2c3ae4919df30326fe9'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '4a4fedfd348bdb273b2d47830f5258e1aea23dbb984b344cd94e9cfe66621a81'
+      reviewed '559becc8550cc81d58f4987ff11a4c3c3670accddc399fcbf7bcf6a22d10ee18'
     }
   }
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'b003c151fd7238cd715928401402804323668aa58314c712e13af059de794540'
+      reviewed '2fc05965bb4d0755135227f1ff2e006506a235e6cbe18d806a64d292736d9269'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '2c6cb297700399858eb6856c422e47a6a3cb9438129060207fe341b2d439729d'
+      reviewed '8fc678ddf6d151f74cd28fecfdda4f273b994608aaa32f04c3b1e6a6f4d4d9ba'
     }
   }
   examples = asset 'Examples' {
@@ -184,7 +184,7 @@ model {
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '44b0020e264cc7979dc964a9c85e6ab89d80763c4a48a93c3fa5f96e12fcc9db'
+      reviewed '8a0e695aa7a2ba520ec859f4949bcf60d61fd7474b65d0d241dcbbbd47217a28'
     }
   }
   mark = asset 'Logo' {

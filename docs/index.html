@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contortionist — Architecture-driven development</title>
-  <meta name="description" content="Build software from a design you control. Contortionist generates modules and connections from your architecture and shows how the implementation compares.">
+  <meta name="description" content="Describe which parts of your software should talk to each other. Contortionist generates the calls and checks that the code follows your rules.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="diagram.js"></script>
@@ -18,7 +18,7 @@
   <section class="intro">
     <h1>Design the system.<br>Delegate the code.</h1>
     <div class="lead">
-      <p>You decide how the software fits together. Contortionist generates modules and connections from your architecture, then shows how the code compares as it evolves.</p>
+      <p>You decide which parts of your software should talk to each other. Contortionist writes the calls between them and shows you when a change breaks those rules.</p>
       <a class="arrow primary" href="what/">What is Contortionist? <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -27,7 +27,7 @@
       <h2><span>01</span> How checkout gets the price</h2>
       <label class="view-picker">View
         <select id="mode" aria-label="Diagram view" disabled>
-          <option value="desired">Design</option>
+          <option value="desired">Model</option>
           <option value="observed">Code</option>
           <option value="diff" selected>Differences</option>
         </select>
@@ -38,8 +38,8 @@
       <div class="scene" id="scene" aria-label="Checkout dependencies">Checkout calls Cart, which calls Pricing.</div>
       <div class="comparison">
         <div>
-          <h3>Design decision</h3>
-          <p>A discount shown in the shopping cart should carry through to checkout. Checkout uses the subtotal from Cart instead of calculating it again.</p>
+          <h3>Why go through Cart?</h3>
+          <p>Cart knows which discounts apply. Pricing only knows the list prices.</p>
         </div>
         <div>
           <h3 id="verdict">Uses the subtotal</h3>
