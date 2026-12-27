@@ -154,25 +154,25 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '7a4cf102b93892a9dbb0c89c38fbc09b0a854193e6dfaa624a65ab4eddb5d64e'
+      reviewed '07fce5729c094eb5c89a9d8a8c1234201f6264bbb2fea10ea49f0dd46f003e41'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed 'e2b753f9ac185dbf5ab1d769baa00e1c3eb4eeec8bb7fc55b22214e1865870ce'
+      reviewed '366e316e7c4c01ed82f7e32e6b4055a50d91561997158f1735f1dfb88aef03d2'
     }
   }
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'ca50550a1f5675149ce32a08397f7dcbf41fa9314cbc7e0520df0cf5a41860ad'
+      reviewed 'eb91a02dc62df37f60719ab273b7a6d135a828e31d41fa80fece73303ac2c23b'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '8fc678ddf6d151f74cd28fecfdda4f273b994608aaa32f04c3b1e6a6f4d4d9ba'
+      reviewed '9922c4f6636a72f7ba5eb1cf5b71213b3d16208606eeaf1dd4465ec2a1c5b0c5'
     }
   }
   examples = asset 'Examples' {

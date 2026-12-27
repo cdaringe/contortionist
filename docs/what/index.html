@@ -19,10 +19,10 @@
 
   <h2>Design the system before writing code</h2>
   <p>Two teams can build the same feature and end up with very different software. One might give every application its own copy of the business logic. The other might put that logic in a service they all share. Both can meet today’s requirements, but the next change will be a very different job.</p>
-  <p>With Contortionist, you can make that choice up front. You describe the parts of your system and how they communicate in a text file called an <strong>architecture model</strong>. Contortionist turns it into a diagram your team can review before anyone starts implementing it.</p>
+  <p>Your team makes that choice in a <a href="https://c4model.com/">C4 model</a> of the software. It describes the parts of the system and how they communicate. You can review the architecture together in <a href="https://likec4.dev/">LikeC4</a>, where diagrams show different views of the same model.</p>
 
   <h2>Delegate the implementation</h2>
-  <p>The same model gives a teammate or coding agent a starting point. Contortionist generates source files with the calls between modules already in place. You can hand off the business logic without asking each contributor to figure out how their piece fits into the rest of the system.</p>
+  <p>Once your team agrees on the architecture, Contortionist reads the LikeC4 model and generates source files with the calls between modules already in place. A teammate or coding agent can start on the business logic without having to guess how their piece fits into the rest of the system.</p>
 
   <h2>Compare the code with the architecture</h2>
   <p>As changes come in, Contortionist shows you the connections you specified, the ones it finds in the code, and <a href="../guide.html#diff">where they differ</a>. You can see when a change crosses a boundary, even if every feature test passes.</p>

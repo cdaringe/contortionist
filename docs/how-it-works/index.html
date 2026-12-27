@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="How Contortionist uses one architecture model to draw a system, generate connected modules and verify the structure of the code.">
+  <meta name="description" content="How Contortionist reads your team’s LikeC4 model, generates connected modules and checks the code against the architecture you agreed on.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,14 +15,14 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">You describe the architecture once. Contortionist uses that description to draw a diagram your team can review, generate the code that connects your modules, and check the implementation as it changes.</p>
+  <p class="dek">Your team writes and reviews a C4 model of the system. Contortionist uses that model to generate connected modules and to verify the code as it changes.</p>
 
-  <h2>Model how the parts work together</h2>
-  <p>You describe your software in an <strong>architecture model</strong>, a text file called <code>architecture.c4</code>. It names the systems and modules, the functions each module provides, and which modules must call one another.</p>
-  <p>Because the model is independent of the code, you can explore different ways to organize your system before implementing any of them. Moving a module into a separate service, for instance, changes which calls would need to cross a network. You can see that change in the diagram before writing the service.</p>
+  <h2>Model the architecture in LikeC4</h2>
+  <p>With <a href="https://likec4.dev/">LikeC4</a>, you describe your software in text and choose which parts to show in each diagram. A diagram might focus on a single service or show how several systems work together. Both views can come from the same model.</p>
+  <p>Contortionist reads the model in <code>architecture.c4</code>. Hiding a module in a diagram won’t remove it from the generated code. Changing a relationship in the model, on the other hand, changes which calls Contortionist expects to find.</p>
 
   <h2 id="business-logic">Generate the structure, write the business logic</h2>
-  <p>The generator translates each local connection into code in the module’s language. It writes the function definitions, imports and calls, so the person implementing a feature starts with the surrounding code already in place.</p>
+  <p>Contortionist supports a subset of LikeC4. Your model names each module’s language, the function it provides and the local calls it must make. The generator uses those details to write the function definitions, imports and calls.</p>
   <p>The model also says which parts of the generated source a developer may edit. Today those edits are deliberately small: you can write an arithmetic expression that uses the results of required calls. Generating again preserves those edits.</p>
 
   <h2 id="verification">Verify the implementation independently</h2>
@@ -34,7 +34,7 @@
   </aside>
 
   <h2 id="diff">See where the code and model differ</h2>
-  <p>Contortionist produces a report with three views of the same project: the architecture you specified, the dependencies found in the source, and <a href="../guide.html#diff">the differences between them</a>. A missing connection appears in orange. A connection the model forbids appears in red.</p>
+  <p>Contortionist produces a separate LikeC4 report with three views: the architecture your team modeled, the dependencies found in the source, and <a href="../guide.html#diff">the differences between them</a>. A missing connection appears in orange. A connection the model forbids appears in red.</p>
   <p>That comparison works in either direction. After a code change, it shows where the implementation departed from the plan. After a change to the model, it shows which parts of the implementation still need to catch up.</p>
 
   <h2 id="limits">What verification can establish</h2>

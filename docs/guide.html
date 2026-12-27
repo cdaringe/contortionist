@@ -19,7 +19,7 @@
   <p>The store sells items for $12 each. Pricing multiplies the item count by $12. Cart returns that subtotal to Checkout, which adds $5 for shipping. For three items the total is $41.</p>
   <p>Why not skip Cart and ask Pricing directly? Today you’d get the same total. But as soon as Cart offers a $6 discount, the shortcut will charge $41 instead of $35.</p>
   <p><a href="./#checkout">Run both paths in your browser</a> or follow along with the <a href="https://github.com/cdaringe/contortionist#install-the-cli">installed Contortionist CLI</a>. You don’t need a copy of this repository.</p>
-  <h2>1. Define the allowed calls</h2>
+  <h2>1. Model the calls in LikeC4</h2>
   <p>Create an empty folder called <code>store</code> and open a terminal there. <a href="examples/checkout.c4.example" download="architecture.c4">Download the file</a> or save the following text as <code>architecture.c4</code> in that folder:</p>
   <pre><code id="spec">specification {
   element typescript
@@ -40,6 +40,7 @@ model {
 }
 views { view checkout { include * } }
 </code></pre>
+  <p>You can open this file in <a href="https://likec4.dev/">LikeC4</a> to review the architecture before generating any code. The <code>model</code> section tells Contortionist what to build. The <code>views</code> section tells LikeC4 what to show.</p>
   <p><code>operation</code> names the one function each module exports. Read the first arrow as “<code>Checkout.total</code> must call <code>Cart.subtotal</code>.” The second requires <code>Cart.subtotal</code> to call <code>Pricing.cost</code>. There’s no arrow from Checkout to Pricing, so Checkout can’t call Pricing directly.</p>
   <p><code>body 'arithmetic'</code> lets you edit a return expression while keeping the required calls. Only Checkout and Pricing have that permission.</p>
   <h2>2. Generate the three modules</h2>
