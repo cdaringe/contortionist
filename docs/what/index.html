@@ -15,22 +15,21 @@
 </header>
 <main class="article">
   <h1>What is Contortionist?</h1>
-  <p class="dek">Contortionist is a tool for <strong>architecture-driven development</strong>. You describe the system you want to build, then use that description to generate code and guide changes as the system grows.</p>
+  <p class="dek">Contortionist is a tool for <strong>architecture-driven development</strong>. It lets you decide how a system fits together, delegate the implementation, and check that the software you get back follows the architecture you chose.</p>
 
-  <h2>Your first pull request can be the architecture</h2>
-  <p>Suppose you’re starting an online store. You know what a shopper should be able to do: add items to a cart, apply a discount and pay. Before handing that work to a teammate or a coding agent, you have a few decisions to make.</p>
-  <blockquote>Should the cart calculate discounts, or should checkout? If we change how pricing works, how much of the store will we have to change with it?</blockquote>
-  <p>You might sketch the answers on a whiteboard. With Contortionist, you describe the parts of the system and how they work together in a short text file called an <strong>architecture model</strong>. Your team can review a diagram of the proposed system while changing your mind still costs just a few lines of text.</p>
+  <h2>Design the system before writing code</h2>
+  <p>Two teams can build the same feature and end up with very different software. One might give every application its own copy of the business logic. The other might put that logic in a service they all share. Both can meet today’s requirements, but the next change will be a very different job.</p>
+  <p>With Contortionist, you can make that choice up front. You describe the parts of your system and how they communicate in a text file called an <strong>architecture model</strong>. Contortionist turns it into a diagram your team can review before anyone starts implementing it.</p>
 
-  <h2>What you hand off</h2>
-  <p>Say your team decides that Cart looks up prices and applies discounts. Checkout asks Cart for the subtotal and adds shipping.</p>
-  <p>Contortionist generates the modules with those calls already in place. The person writing the shipping calculation opens Checkout and finds the call to Cart waiting for them. They can get straight to the question of what to charge.</p>
-  <p>As the work comes back, Contortionist can show you the architecture you proposed, the connections it finds in the code, and the difference between them.</p>
+  <h2>Delegate the implementation</h2>
+  <p>The same model gives a teammate or coding agent a starting point. Contortionist generates source files with the calls between modules already in place. You can hand off the business logic without asking each contributor to figure out how their piece fits into the rest of the system.</p>
 
-  <h2>When one store becomes two</h2>
-  <p>Now a second storefront needs the same prices. You’re considering moving Pricing out of the first store and into a service both stores can use.</p>
-  <p>You can <a href="../examples.html#remote">model that move</a> before building the service. The diagram shows which calls would cross a network and which parts of the store could stay as they are. Cart would need a new way to get prices. Checkout could keep asking Cart for the subtotal.</p>
-  <p>That’s the benefit of keeping the architecture separate from the implementation. You can agree on the next version of the system while the current one is still running.</p>
+  <h2>Compare the code with the architecture</h2>
+  <p>As changes come in, Contortionist shows you the connections you specified, the ones it finds in the code, and <a href="../guide.html#diff">where they differ</a>. You can see when a change crosses a boundary, even if every feature test passes.</p>
+
+  <h2>Plan the next version of the system</h2>
+  <p>The architecture model can describe a system that doesn’t exist yet. If you’re considering <a href="../examples.html#remote">moving a module into a shared service</a>, you can explore which applications would need to talk to it over the network and which could stay as they are.</p>
+  <p>Once you agree on the new architecture, you can use that same model to track what still needs to change in the code.</p>
   <a class="arrow primary" href="../how-it-works/">See how the model becomes code <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>

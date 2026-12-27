@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="See how a customer requirement leads to an architecture model, how Contortionist generates code from it, and what happens when the code changes.">
+  <meta name="description" content="How Contortionist uses one architecture model to draw a system, generate connected modules and verify the structure of the code.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,36 +15,33 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">A product requirement describes what should happen for the customer. An architecture model describes how the parts of your software work together to make it happen.</p>
+  <p class="dek">You describe the architecture once. Contortionist uses that description to draw a diagram your team can review, generate the code that connects your modules, and check the implementation as it changes.</p>
 
-  <h2>Model how your software works</h2>
-  <p>Suppose a shopper applies a discount in their cart. They expect to see that same discount at checkout.</p>
-  <p>You could calculate the discount twice, once for each screen. But then every new promotion would have to work exactly the same way in both places. Instead, you give Cart sole responsibility for discounts. Checkout just asks Cart for the subtotal.</p>
-  <figure class="call-path">
-    <div aria-hidden="true"><span>Checkout</span> → <span>Cart</span> → <span>Pricing</span></div>
-    <figcaption>Cart gets the list prices from Pricing, applies the discount and returns the subtotal to Checkout.</figcaption>
-  </figure>
-  <p>In Contortionist, you capture that division of work in <code>architecture.c4</code>, a text file you keep alongside your code. Two lines of the model describe which modules must call each other:</p>
-  <pre><code id="calls">Checkout -[calls]-&gt; Cart
-Cart -[calls]-&gt; Pricing</code></pre>
-  <p>Only Cart can call Pricing here. That keeps Checkout from going straight to the list prices and missing the discount.</p>
+  <h2>Model how the parts work together</h2>
+  <p>You describe your software in an <strong>architecture model</strong>, a text file called <code>architecture.c4</code>. It names the systems and modules, the functions each module provides, and which modules must call one another.</p>
+  <p>Because the model is independent of the code, you can explore different ways to organize your system before implementing any of them. Moving a module into a separate service, for instance, changes which calls would need to cross a network. You can see that change in the diagram before writing the service.</p>
 
-  <h2 id="business-logic">From model to code</h2>
-  <p>Contortionist uses the model to generate the modules and the calls between them. For example, if you name Cart’s function <code>subtotal</code>, the generated TypeScript in Checkout includes this line:</p>
-  <pre><code>return Cart.subtotal(x);</code></pre>
-  <p>Here, <code>x</code> is the number of items. The model tells Checkout where to get the subtotal but leaves the shipping fee up to you. If you’ve allowed arithmetic edits in the model, you can add $5 for shipping directly in the generated file:</p>
-  <pre><code>return (Cart.subtotal(x) + 5);</code></pre>
+  <h2 id="business-logic">Generate the structure, write the business logic</h2>
+  <p>The generator translates each local connection into code in the module’s language. It writes the function definitions, imports and calls, so the person implementing a feature starts with the surrounding code already in place.</p>
+  <p>The model also says which parts of the generated source a developer may edit. Today those edits are deliberately small: you can write an arithmetic expression that uses the results of required calls. Generating again preserves those edits.</p>
 
-  <h2 id="verification">What happens when the code changes?</h2>
-  <p>Raising shipping to $7 changes what the customer pays. Going straight to Pricing changes how the software fits together. Contortionist can tell those edits apart.</p>
-  <p>To verify a change, Contortionist recreates the expected code from the architecture model and compares it with the files in your project. It also checks which functions the edited calculation calls. Changing the fee is fine. Removing the call to <code>Cart.subtotal</code> breaks the rule, even if Checkout still imports Cart.</p>
-  <p id="diff">If a change sends Checkout straight to Pricing, <a href="../guide.html#diff">the comparison diagram</a> highlights both sides of the change: the missing call to Cart in orange and the new, forbidden call to Pricing in red.</p>
+  <h2 id="verification">Verify the implementation independently</h2>
+  <p>Contortionist doesn’t assume that generated code stayed intact. Each time you verify a project, it reads the model again, works out which files and functions should exist, and compares them with the source it finds.</p>
+  <p>That comparison catches missing files, extra implementations and changes to the fixed parts of a module. Inside an editable expression, Contortionist checks which functions the code actually calls. Every required call must be present, and every call must be allowed.</p>
+  <aside class="illustration">
+    <strong>For example</strong>
+    <p><code id="calls">Checkout -[calls]-&gt; Cart</code> requires Checkout to call Cart. Leaving the import in place but removing <code>Cart.subtotal(x)</code> fails verification. The import makes the function available; it doesn’t call it.</p>
+  </aside>
 
-  <h2 id="limits">Two questions worth asking in review</h2>
-  <p><strong>Does Checkout still call Cart?</strong> Contortionist can answer that by comparing the source code with the architecture model.</p>
-  <p><strong>Does the customer get the discount?</strong> That takes a test. The call can be there even if the running app takes a different path or ignores Cart’s answer.</p>
-  <a class="arrow primary" href="../#checkout">Compare both paths <span aria-hidden="true">→</span></a>
+  <h2 id="diff">See where the code and model differ</h2>
+  <p>Contortionist produces a report with three views of the same project: the architecture you specified, the dependencies found in the source, and <a href="../guide.html#diff">the differences between them</a>. A missing connection appears in orange. A connection the model forbids appears in red.</p>
+  <p>That comparison works in either direction. After a code change, it shows where the implementation departed from the plan. After a change to the model, it shows which parts of the implementation still need to catch up.</p>
+
+  <h2 id="limits">What verification can establish</h2>
+  <p>Contortionist checks source code. It can establish that a required call appears in a generated function. It can’t establish that the running application reaches that function or uses its result. Those are questions for tests that run the software.</p>
+  <p>For <a href="../examples.html#api-client">handwritten code</a> and <a href="../examples.html#remote">communication between services</a>, some connections can’t be verified from source alone. Contortionist reports those gaps, and strict verification won’t pass while they remain.</p>
+  <a class="arrow primary" href="../guide.html">Try it in TypeScript or Rust <span aria-hidden="true">→</span></a>
 </main>
-<footer><span>Contortionist</span><a href="../guide.html">Build it in TypeScript or Rust →</a></footer>
+<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
 </body>
 </html>

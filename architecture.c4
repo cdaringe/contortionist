@@ -160,13 +160,13 @@ model {
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '1ef7ebbcdfd4422b14d725f76151b98e990c90357fed434d7f6f24bec1b7b4e6'
+      reviewed 'e2b753f9ac185dbf5ab1d769baa00e1c3eb4eeec8bb7fc55b22214e1865870ce'
     }
   }
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'fcfe96dbbd94a997679304edaddc223c6ccfb47042cf1b4dddea9da5de72ee5b'
+      reviewed 'ca50550a1f5675149ce32a08397f7dcbf41fa9314cbc7e0520df0cf5a41860ad'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
@@ -184,7 +184,7 @@ model {
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '8a0e695aa7a2ba520ec859f4949bcf60d61fd7474b65d0d241dcbbbd47217a28'
+      reviewed '47087c7b893ffab6ed958d9e88f3ccb28d56fa0b7c4ca3762023947f180b7896'
     }
   }
   mark = asset 'Logo' {
