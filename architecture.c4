@@ -154,13 +154,13 @@ model {
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed 'ef881a5c4523afaab94cc0e014e363a18ac6eca88408c2c3ae4919df30326fe9'
+      reviewed '7a4cf102b93892a9dbb0c89c38fbc09b0a854193e6dfaa624a65ab4eddb5d64e'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '559becc8550cc81d58f4987ff11a4c3c3670accddc399fcbf7bcf6a22d10ee18'
+      reviewed '75c0189b146ba1c7d2ec4ee78f85e6dcdd04b72ec6edeb0e063c671629402542'
     }
   }
   howItWorks = asset 'How it works' {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What is Contortionist?</title>
-  <meta name="description" content="Decide how the parts of your software should work together. Contortionist generates the connections and flags changes to them in code review.">
+  <meta name="description" content="Architecture-driven development with Contortionist: propose a system before writing it, generate connected modules, and see how the implementation compares as the system evolves.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,19 +15,23 @@
 </header>
 <main class="article">
   <h1>What is Contortionist?</h1>
-  <p class="dek">Contortionist is a command-line tool that lets you specify how the parts of a program should work together. It generates the code that connects them and flags changes to those connections.</p>
+  <p class="dek">Contortionist is a tool for <strong>architecture-driven development</strong>. You describe the system you want to build, then use that description to generate code and guide changes as the system grows.</p>
 
-  <h2>A familiar code review</h2>
-  <p>A teammate has added a way for customers to look up an order. All the tests pass, but you notice the new code sends its own HTTP request. You leave a comment:</p>
-  <blockquote>“Could you use our API client here? That way, if the request times out, we’ll retry it just like we do everywhere else.”</blockquote>
-  <p>You and your teammate agree on <em>what the feature should do</em>. What got lost along the way was a decision about <em>which part of the program should do it</em>.</p>
-  <p>That division of responsibility is part of your <strong>software architecture</strong>. If the API client handles retries, you can change how often to retry in one place. If every feature makes its own requests, you have to find and update each one.</p>
+  <h2>Your first pull request can be the architecture</h2>
+  <p>Suppose you’re starting an online store. You know what a shopper should be able to do: add items to a cart, apply a discount and pay. Before handing that work to a teammate or a coding agent, you have a few decisions to make.</p>
+  <blockquote>Should the cart calculate discounts, or should checkout? If we change how pricing works, how much of the store will we have to change with it?</blockquote>
+  <p>You might sketch the answers on a whiteboard. With Contortionist, you capture those same boxes and arrows in a short text file called an <strong>architecture model</strong>. Your team can review a diagram of the proposed system while changing your mind still costs just a few lines of text.</p>
 
-  <h2>From a review comment to a team rule</h2>
-  <p>With Contortionist, you can record a rule like “Orders must go through the API client” alongside your code. The next time you hand off a feature to a teammate or a coding agent, you can check their work against that rule before merging it.</p>
-  <p>For new code, Contortionist can write the calls between modules for you. For existing code, it can check specific rules, like <a href="../examples.html#api-client">which Rust modules may make HTTP requests</a>, and tell you where its checks are incomplete.</p>
-  <p>And when there’s a good reason to make an exception, you can propose a change to the rule in the same pull request. Nobody has to guess whether the shortcut was intentional.</p>
-  <a class="arrow primary" href="../how-it-works/">See how a rule becomes code <span aria-hidden="true">→</span></a>
+  <h2>What you hand off</h2>
+  <p>Say your team decides that Cart looks up prices and applies discounts. Checkout asks Cart for the subtotal and adds shipping.</p>
+  <p>Contortionist generates the modules with those calls already in place. The person writing the shipping calculation opens Checkout and finds the call to Cart waiting for them. They can get straight to the question of what to charge.</p>
+  <p>As the work comes back, Contortionist can show you the architecture you proposed, the connections it finds in the code, and the difference between them.</p>
+
+  <h2>When one store becomes two</h2>
+  <p>Now a second storefront needs the same prices. You’re considering moving Pricing out of the first store and into a service both stores can use.</p>
+  <p>You can <a href="../examples.html#remote">model that move</a> before building the service. The diagram shows which calls would cross a network and which parts of the store could stay as they are. Cart would need a new way to get prices. Checkout could keep asking Cart for the subtotal.</p>
+  <p>That’s the benefit of keeping the architecture separate from the implementation. You can agree on the next version of the system while the current one is still running.</p>
+  <a class="arrow primary" href="../how-it-works/">See how an arrow becomes code <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
 </body>
