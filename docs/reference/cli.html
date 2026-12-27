@@ -1,0 +1,34 @@
+<h1>CLI commands</h1>
+<p class="dek">All project commands read <code>architecture.c4</code> in the specified directory. The default is the current directory. <code>contortionist --help</code> and <code>-h</code> print usage without loading a project.</p>
+<h2 id="generate">generate</h2>
+<pre><code>contortionist generate [--local-only] [directory]</code></pre>
+<p>Creates missing generated modules. Existing files that match the model, including permitted edits, are preserved. Conflicting generated files cause an error rather than an overwrite. Reviewed files are skipped.</p>
+<p><code>--local-only</code> allows generation when the model contains <code>remote</code> links. It lists skipped bindings on standard error. Without this flag, remote links prevent generation. The flag precedes the directory and has no effect on subsequent checks.</p>
+<h2 id="check">check</h2>
+<pre><code>contortionist check [directory]</code></pre>
+<p>Checks the file inventory, generated code, reviewed digests, observed dependencies and recognized capabilities. Reports violations and coverage gaps on standard error. A successful summary includes file and dependency counts and says <code>structural checks only</code> when gaps remain.</p>
+<h2 id="verify">verify</h2>
+<pre><code>contortionist verify [directory]</code></pre>
+<p>Performs the same checks as <code>check</code> but treats any coverage gap as a failure. Reviewed files and remote links prevent a strict pass. Neither command executes the code or updates the model.</p>
+<h2 id="view">view</h2>
+<pre><code>contortionist view [directory]</code></pre>
+<p>Writes a standalone LikeC4 report to standard output. The report contains three views:</p>
+<dl>
+  <dt>desired</dt><dd>Components and relationships declared in the model.</dd>
+  <dt>observed</dt><dd>Files and dependencies recognized in the source. This is not a runtime trace.</dd>
+  <dt>diff</dt><dd>Missing connections in orange, forbidden connections in red and unverified remote links labeled <code>remote: unverified</code>.</dd>
+</dl>
+<p>A report can include violations and still exit successfully. See <a href="../how-to/ci.html">Check a pull request</a> for reporting alongside a required check.</p>
+<h2 id="results">Exit status and diagnostics</h2>
+<table>
+  <thead><tr><th scope="col">Project result</th><th scope="col">check</th><th scope="col">verify</th><th scope="col">view</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">No violations or gaps</th><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th scope="row">Coverage gaps only</th><td>0</td><td>1</td><td>0</td></tr>
+    <tr><th scope="row">Violations found</th><td>1</td><td>1</td><td>0</td></tr>
+    <tr><th scope="row">Invalid model or project read error</th><td>1</td><td>1</td><td>1</td></tr>
+  </tbody>
+</table>
+<p>Successful generation exits 0. Invalid arguments, generation conflicts and other command errors exit 1. <code>INCONCLUSIVE</code> indicates a coverage gap, not a detected violation.</p>
+<h2 id="inventory">File inventory</h2>
+<p>The checked tree includes ignored files, unreferenced sources, dependencies, generated reports and build products. The root model and root <code>.git/</code> directory are excluded. Links and special files are rejected. The checker does not inspect files outside this tree.</p>

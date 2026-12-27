@@ -4,7 +4,9 @@ use tempfile::tempdir;
 
 const GUIDE: &str = include_str!("../docs/guide.html");
 const HOW: &str = include_str!("../docs/how-it-works/index.html");
-const EXAMPLES: &str = include_str!("../docs/examples.html");
+const RUST: &str = include_str!("../docs/tutorials/rust.html");
+const CLIENT: &str = include_str!("../docs/how-to/api-client.html");
+const CLI: &str = include_str!("../docs/reference/cli.html");
 
 fn snippet(page: &str, id: &str) -> String {
     let tag = format!("<code id=\"{id}\">");
@@ -36,14 +38,18 @@ fn run(root: &Path, command: &str, success: bool) -> String {
 fn documented_cli() {
     let dir = tempdir().unwrap();
     let usage = run(dir.path(), "--help", true);
-    for page in [GUIDE, EXAMPLES, HOW] {
+    for page in [GUIDE, RUST, CLIENT, CLI, HOW] {
         assert!(!page.contains("cargo "));
     }
-    for page in [GUIDE, EXAMPLES] {
-        for command in ["generate", "check", "verify", "view"] {
-            let invocation = format!("contortionist {command}");
-            assert!(usage.contains(&invocation) && page.contains(&invocation));
-        }
+    for invocation in usage
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("contortionist "))
+    {
+        assert!(
+            CLI.contains(invocation),
+            "missing CLI reference: {invocation}"
+        );
     }
 }
 
@@ -143,14 +149,14 @@ fn rust_checkout() {
     let checkout = root.join("checkout.rs");
     assert_eq!(
         fs::read_to_string(&checkout).unwrap(),
-        snippet(GUIDE, "generated-rust")
+        snippet(RUST, "generated-rust")
     );
     let pricing = root.join("pricing.rs");
     let cost = fs::read_to_string(&pricing)
         .unwrap()
         .replace("    x\n", "    (x * 12)\n");
     fs::write(pricing, cost).unwrap();
-    let source = snippet(GUIDE, "rust-checkout");
+    let source = snippet(RUST, "rust-checkout");
     fs::write(&checkout, &source).unwrap();
     run(root, "verify", true);
     fs::write(checkout, source.replace("cart::subtotal", "pricing::cost")).unwrap();
@@ -166,7 +172,7 @@ fn rust_api_client() {
     let root = dir.path();
     let model = include_str!("../examples/api-client/architecture.c4.example");
     let approved = include_str!("../examples/api-client/orders.rs");
-    assert_eq!(approved, snippet(EXAMPLES, "approved-orders"));
+    assert_eq!(approved, snippet(CLIENT, "approved-orders"));
     let spec = root.join("architecture.c4");
     let orders = root.join("orders.rs");
     fs::write(&spec, model).unwrap();
@@ -178,7 +184,7 @@ fn rust_api_client() {
     fs::write(&orders, approved).unwrap();
     run(root, "check", true);
     assert!(run(root, "verify", false).contains("INCONCLUSIVE"));
-    fs::write(&orders, snippet(EXAMPLES, "direct-orders")).unwrap();
+    fs::write(&orders, snippet(CLIENT, "direct-orders")).unwrap();
     let error = run(root, "check", false);
     assert!(error.contains("orders.rs:3: undeclared capability network"));
     assert!(error.contains("missing dependency orders -> api_client"));

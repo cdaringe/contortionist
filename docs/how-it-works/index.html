@@ -1,31 +1,15 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How it works · Contortionist</title>
-  <meta name="description" content="How Contortionist reads your team’s LikeC4 model, generates connected modules and checks the code against the architecture you agreed on.">
-  <link rel="icon" href="../mark.svg">
-  <link rel="stylesheet" href="../style.css">
-</head>
-<body>
-<header>
-  <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="../what/">What</a><a href="./" aria-current="page">How it works</a><a href="../examples.html">Examples</a><a href="../guide.html">Guide</a></nav>
-</header>
-<main class="article">
-  <h1>How it works</h1>
+<h1>How it works</h1>
   <p class="dek">Your team writes and reviews a C4 model of the system. Contortionist uses that model to generate connected modules and to verify the code as it changes.</p>
 
-  <h2>Model the architecture in LikeC4</h2>
+  <h2>The difference between a model and a diagram</h2>
   <p>With <a href="https://likec4.dev/">LikeC4</a>, you describe your software in text and choose which parts to show in each diagram. A diagram might focus on a single service or show how several systems work together. Both views can come from the same model.</p>
   <p>Contortionist reads the model in <code>architecture.c4</code>. Hiding a module in a diagram won’t remove it from the generated code. Changing a relationship in the model, on the other hand, changes which calls Contortionist expects to find.</p>
 
-  <h2 id="business-logic">Generate the structure, write the business logic</h2>
-  <p>Contortionist supports a subset of LikeC4. Your model names each module’s language, the function it provides and the local calls it must make. The generator uses those details to write the function definitions, imports and calls.</p>
+  <h2 id="business-logic">Where generation ends and business logic begins</h2>
+  <p>Contortionist supports a <a href="../reference/model.html">subset of LikeC4</a>. Your model names each module’s language, the function it provides and the local calls it must make. The generator uses those details to write the function definitions, imports and calls.</p>
   <p>The model also says which parts of the generated source a developer may edit. Today those edits are deliberately small: you can write an arithmetic expression that uses the results of required calls. Generating again preserves those edits.</p>
 
-  <h2 id="verification">Verify the implementation independently</h2>
+  <h2 id="verification">Why verification is separate from generation</h2>
   <p>Contortionist doesn’t assume that generated code stayed intact. Each time you verify a project, it reads the model again, works out which files and functions should exist, and compares them with the source it finds.</p>
   <p>That comparison catches missing files, extra implementations and changes to the fixed parts of a module. Inside an editable expression, Contortionist checks which functions the code actually calls. Every required call must be present, and every call must be allowed.</p>
   <aside class="illustration">
@@ -33,15 +17,11 @@
     <p><code id="calls">Checkout -[calls]-&gt; Cart</code> requires Checkout to call Cart. Leaving the import in place but removing <code>Cart.subtotal(x)</code> fails verification. The import makes the function available; it doesn’t call it.</p>
   </aside>
 
-  <h2 id="diff">See where the code and model differ</h2>
+  <h2 id="diff">What an architecture comparison reveals</h2>
   <p>Contortionist produces a separate LikeC4 report with three views: the architecture your team modeled, the dependencies found in the source, and <a href="../guide.html#diff">the differences between them</a>. A missing connection appears in orange. A connection the model forbids appears in red.</p>
   <p>That comparison works in either direction. After a code change, it shows where the implementation departed from the plan. After a change to the model, it shows which parts of the implementation still need to catch up.</p>
 
   <h2 id="limits">What verification can establish</h2>
   <p>Contortionist checks source code. It can establish that a required call appears in a generated function. It can’t establish that the running application reaches that function or uses its result. Those are questions for tests that run the software.</p>
   <p>For <a href="../examples.html#api-client">handwritten code</a> and <a href="../examples.html#remote">communication between services</a>, some connections can’t be verified from source alone. Contortionist reports those gaps, and strict verification won’t pass while they remain.</p>
-  <a class="arrow primary" href="../guide.html">Try it in TypeScript or Rust <span aria-hidden="true">→</span></a>
-</main>
-<footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
-</body>
-</html>
+  <p>That’s why <a href="../reference/cli.html#results">a structural check and strict verification can disagree</a>. Finding no violation is useful evidence, but it’s a weaker claim than accounting for every connection.</p>

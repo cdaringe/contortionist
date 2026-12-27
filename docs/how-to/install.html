@@ -1,0 +1,13 @@
+<h1>Install the CLI</h1>
+<p class="dek">Install Contortionist from GitHub to use it in any project. The CLI runs locally and doesn’t require the LikeC4 viewer.</p>
+<h2>Install from source</h2>
+<p>Use <a href="https://rustup.rs/">Rust 1.90 or newer with Cargo</a>. From outside the directory you plan to verify, run:</p>
+<pre><code>cargo install --locked --git https://github.com/cdaringe/contortionist.git contortionist</code></pre>
+<h2>Check the installation</h2>
+<p>Open a new terminal and run:</p>
+<pre><code>contortionist --help</code></pre>
+<p>Look for <code>generate</code>, <code>check</code>, <code>verify</code> and <code>view</code>. If the command isn’t found, add Cargo’s binary directory (usually <code>~/.cargo/bin</code>) to your <code>PATH</code> and reopen the terminal.</p>
+<h2>Use a specific revision in CI</h2>
+<p>Add <code>--rev</code> with the full commit ID approved by your team. Replace <code>COMMIT</code> below with that ID:</p>
+<pre><code>cargo install --locked --git https://github.com/cdaringe/contortionist.git --rev COMMIT contortionist</code></pre>
+<p>Use the same revision locally and in your <a href="ci.html">pull request check</a>.</p>

@@ -1,24 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Checkout walkthrough · Contortionist</title>
-  <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="diagram.js"></script>
-</head>
-<body>
-<header>
-  <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="what/">What</a><a href="how-it-works/">How it works</a><a href="examples.html">Examples</a><a href="guide.html" aria-current="page">Guide</a></nav>
-</header>
-<main class="article">
-  <h1>One checkout, <em>two paths.</em></h1>
-  <p class="dek">In this tutorial you’ll generate three TypeScript modules for an online store, add the price and shipping calculations, then introduce a shortcut that fails verification without changing the order total.</p>
-  <p>The store sells items for $12 each. Pricing multiplies the item count by $12. Cart returns that subtotal to Checkout, which adds $5 for shipping. For three items the total is $41.</p>
-  <p>Why not skip Cart and ask Pricing directly? Today you’d get the same total. But as soon as Cart offers a $6 discount, the shortcut will charge $41 instead of $35.</p>
-  <p><a href="./#checkout">Run both paths in your browser</a> or follow along with the <a href="https://github.com/cdaringe/contortionist#install-the-cli">installed Contortionist CLI</a>. You don’t need a copy of this repository.</p>
+<h1>Your first TypeScript project</h1>
+  <p class="dek">Build an online checkout from a C4 model. You’ll calculate a $41 order, catch a shortcut that still charges $41, then test a discount.</p>
+  <p><strong>Before you start:</strong> You’ll need the <a href="how-to/install.html">Contortionist CLI</a>, Node.js 24 or newer and a text editor. You don’t need to clone the repository.</p>
   <h2>1. Model the calls in LikeC4</h2>
   <p>Create an empty folder called <code>store</code> and open a terminal there. <a href="examples/checkout.c4.example" download="architecture.c4">Download the file</a> or save the following text as <code>architecture.c4</code> in that folder:</p>
   <pre><code id="spec">specification {
@@ -40,9 +22,7 @@ model {
 }
 views { view checkout { include * } }
 </code></pre>
-  <p>You can open this file in <a href="https://likec4.dev/">LikeC4</a> to review the architecture before generating any code. The <code>model</code> section tells Contortionist what to build. The <code>views</code> section tells LikeC4 what to show.</p>
-  <p><code>operation</code> names the one function each module exports. Read the first arrow as “<code>Checkout.total</code> must call <code>Cart.subtotal</code>.” The second requires <code>Cart.subtotal</code> to call <code>Pricing.cost</code>. There’s no arrow from Checkout to Pricing, so Checkout can’t call Pricing directly.</p>
-  <p><code>body 'arithmetic'</code> lets you edit a return expression while keeping the required calls. Only Checkout and Pricing have that permission.</p>
+  <p>Find the two <code>calls</code> lines in the model. Checkout must call Cart, and Cart must call Pricing. We’ll check both connections after we add shipping.</p>
   <h2>2. Generate the three modules</h2>
   <pre><code>contortionist generate .</code></pre>
   <p>Open <code>Checkout.ts</code>. Here’s what the generator wrote for the first arrow:</p>
@@ -52,7 +32,7 @@ export function total(x: number): number {
 }
 </code></pre>
   <p>Line 1 makes Cart available. Line 3 asks Cart for the subtotal. Here <code>x</code> is the number of items.</p>
-  <p>Edit the calculations directly in the generated files as shown below. Keep the indentation and final newline in each file.</p>
+  <p>Edit the two files marked <code>body 'arithmetic'</code> in the model as shown below. Keep the indentation and final newline in each file.</p>
   <h3>Pricing.ts</h3>
   <p>Replace <code>return x;</code> with <code id="unit-price">return (x * 12);</code> to charge $12 per item.</p>
   <pre><code id="Pricing">export function cost(x: number): number {
@@ -83,12 +63,7 @@ console.log(total(3));</code></pre>
   <p>From inside <code>store</code>, run:</p>
   <pre><code>node ../total.mts</code></pre>
   <p>You should see <code>41</code>. Repeat this after each change to compare the total with the verification result.</p>
-  <details class="verification">
-    <summary>Why keep the test file outside the store folder?</summary>
-    <p>Contortionist expects to find only the files listed in <code>architecture.c4</code>. Try saving a copy of <code>Checkout.ts</code> as <code>OtherCheckout.ts</code> there. Run <code>contortionist verify .</code> and you’ll see:</p>
-    <pre><code>OtherCheckout.ts: undeclared file</code></pre>
-    <p>Delete the copy before continuing.</p>
-  </details>
+  <p class="note">If you see <code>total.mts: undeclared file</code>, move that file up one directory. The model accounts for just the three generated files.</p>
   <h2>4. Try skipping Cart</h2>
   <p>First, leave the import alone and replace the return line in <code>Checkout.ts</code> with <code id="missing-call">return ((x * 12) + 5);</code>. Run <code>contortionist verify .</code> again. Importing Cart makes its function available, but never calls it. The verifier reports:</p>
   <pre><code>Checkout.ts:3: missing required call Cart.subtotal</code></pre>
@@ -107,7 +82,7 @@ Error: 3 violations</code></pre>
   <h2 id="diff">5. See the difference</h2>
   <p>Leave the shortcut in place. Export the report outside the example so it won’t be mistaken for an undeclared file.</p>
   <pre><code>contortionist view . &gt; ../checkout-report.c4</code></pre>
-  <p>Open the report in LikeC4. The orange arrow shows the missing call to Cart. The red arrow shows the forbidden shortcut to Pricing.</p>
+  <p>Open <code>checkout-report.c4</code> in <a href="https://likec4.dev/">LikeC4</a> or inspect the same report below. The missing call to Cart is orange. The forbidden shortcut to Pricing is red.</p>
   <div class="scene" id="scene" data-variant="bypass" data-view="diff" aria-label="Checkout shortcut diff">Checkout → Cart is missing. Checkout → Pricing is forbidden. Cart → Pricing remains.</div>
   <p>Restore <code>Checkout.ts</code> from step 2 and run <code>contortionist verify .</code> again. You should see the same two dependencies as in step 3.</p>
   <p>Download the reports: <a href="normal.c4" download>checkout through Cart</a> · <a href="bypass.c4" download>shortcut and diff</a>.</p>
@@ -129,25 +104,6 @@ Error: 3 violations</code></pre>
       <tr><th scope="row">Ask Cart, ignore its answer</th><td>Pass</td><td class="failed">Fail · $41</td></tr>
     </tbody>
   </table>
-  <p>Restore the shipping calculation from step 2 to get back to $35. <a href="how-it-works/#limits">Why a passing check can’t guarantee the right total.</a></p>
-  <h2 id="rust">Try the shortcut in Rust</h2>
-  <p>Save the <a href="examples/intra-rust.c4.example" download="architecture.c4">Rust model</a> as <code>architecture.c4</code> in a new, empty directory. Run <code>contortionist generate .</code> there. Here’s the generated <code>checkout.rs</code>:</p>
-  <pre><code id="generated-rust">pub fn total(x: u32) -&gt; u32 {
-    crate::cart::subtotal(x)
-}
-</code></pre>
-  <p>In <code>pricing.rs</code>, replace the body <code>x</code> with <code>(x * 12)</code>. Leave <code>cart.rs</code> as generated. Add shipping in <code>checkout.rs</code>:</p>
-  <pre><code id="rust-checkout">pub fn total(x: u32) -&gt; u32 {
-    (crate::cart::subtotal(x) + 5)
-}
-</code></pre>
-  <p>Run <code>contortionist verify .</code>. It passes. Now replace <code>crate::cart::subtotal(x)</code> with <code>crate::pricing::cost(x)</code>. Verification flags the direct dependency at <code>checkout.rs:2</code>. The same principle can <a href="examples.html#api-client">keep HTTP requests inside a Rust API client</a>.</p>
-  <h2 id="repository">Check Contortionist itself</h2>
-  <p>In a clean checkout of the Contortionist repository, inspect the <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">architecture model</a> and run the structural check:</p>
-  <pre><code>contortionist check .</code></pre>
-  <p>The renderer can read the verification report, but it must not call the source analyzer directly. The structural check can pass with coverage warnings even when strict verification is inconclusive.</p>
-  <a class="arrow" href="examples.html">Explore examples <span aria-hidden="true">→</span></a>
-</main>
-<footer><span>Contortionist</span><a href="./">Back to the demo ↑</a></footer>
-</body>
-</html>
+  <p>Restore <code>return (Cart.subtotal(x) + 5);</code> in Checkout. Run both commands one last time. You should have a passing check and a $35 total.</p>
+  <p>You’ve now checked both the connection and the result. <a href="how-it-works/#limits">Why do we need both checks?</a></p>
+  <p id="rust"><a href="tutorials/rust.html">Build the same project in Rust</a> · <a id="repository" href="how-to/ci.html#repository">Check the Contortionist repository</a></p>

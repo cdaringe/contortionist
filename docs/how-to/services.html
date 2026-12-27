@@ -1,0 +1,23 @@
+<h1>Model a service boundary</h1>
+<p class="dek">Change a local dependency into a request to another service while keeping the remaining local calls verifiable.</p>
+<h2>Mark the relationship as remote</h2>
+<p>Work on a branch of your model. Add <code>relationship remote</code> to <code>specification</code>. Replace the <code>calls</code> relationship that crosses the process boundary. For example, change <code>cart -[calls]-&gt; pricing</code> to:</p>
+<pre><code>cart -[remote]-&gt; pricing</code></pre>
+<p>Keep <code>calls</code> for in-process calls. Use <code>remote</code> even if both services use the same language.</p>
+<h2>Record ownership</h2>
+<p>If the service belongs to a different system, set <code>system</code> on every source component. Keep existing operation names and permissions. In this excerpt, Store owns Cart and Catalog owns Pricing:</p>
+<pre><code>cart = rust 'Cart' {
+  metadata { system 'Store' operation 'subtotal' }
+}
+pricing = rust 'Pricing' {
+  metadata { system 'Catalog' operation 'cost' body 'arithmetic' }
+}</code></pre>
+<p>For two processes owned by one system, use the same system name on both. Compare the <a href="../examples.html#remote">complete models</a>.</p>
+<h2>Generate the local modules</h2>
+<p>Save the revised model as <code>architecture.c4</code> in an empty staging directory. From that directory run:</p>
+<pre><code>contortionist generate --local-only .
+contortionist check .
+contortionist view . &gt; ../service-report.c4</code></pre>
+<p>Confirm that generation reports the skipped remote binding and that the report marks the connection <code>remote: unverified</code>. Compare the staged modules with your working tree and port permitted calculations. Remove any old direct call across the boundary.</p>
+<h2>Check the service integration separately</h2>
+<p>Implement the transport separately and test the request against the service. The model doesn’t generate an HTTP client or authorize network access. <code>contortionist check</code> can pass with a coverage warning; <code>contortionist verify</code> will still report incomplete verification for a remote link.</p>

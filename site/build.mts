@@ -4,6 +4,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { renderDocs } from './docs.mts';
 
 const root = resolve(import.meta.dirname, '..');
 const docs = join(root, 'docs');
@@ -87,6 +88,11 @@ try {
   writeFileSync(join(output, 'bypass.c4'), bypass);
   stagePlayback();
   const { build } = createRequire(join(work, 'package.json'))('esbuild');
+  const index = renderDocs(output);
+  await build({
+    entryPoints: [join(import.meta.dirname, 'search.ts')], outfile: join(output, 'search.js'),
+    bundle: true, minify: true, format: 'esm', define: { DOC_INDEX: JSON.stringify(index) },
+  });
   await build({
     absWorkingDir: work, entryPoints: ['client.tsx'], outfile: join(output, 'diagram.js'),
     bundle: true, minify: true, format: 'esm', jsx: 'automatic',

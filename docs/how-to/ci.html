@@ -1,0 +1,17 @@
+<h1>Check a pull request</h1>
+<p class="dek">Make an architecture check a condition of merging changes. Keep the proposed source tree intact so the check can report missing files.</p>
+<h2>Choose the required check</h2>
+<p>Start with a clean checkout that contains your reviewed <code>architecture.c4</code>. <a href="install.html">Install the CLI</a> outside the project. Run the check before builds or tests add files. Don’t generate missing modules first: that would hide omissions in the pull request.</p>
+<p>For projects made up of generated modules with no remote links, require:</p>
+<pre><code>contortionist verify .</code></pre>
+<p>If your project includes reviewed handwritten files or remote connections, strict verification will be incomplete. To block known violations while accepting those gaps, require this command instead:</p>
+<pre><code>contortionist check .</code></pre>
+<p>Use the command’s <a href="../reference/cli.html#results">exit status</a> as your CI job result. Keep the warnings in the job log. Require separate review for changes to <code>architecture.c4</code> so the same code change can’t silently loosen its own rules.</p>
+<h2>Publish a report even on failure</h2>
+<p>Add a separate step that runs even when the check fails. From the project root, write the report outside the checked directory:</p>
+<pre><code>contortionist view . &gt; ../architecture-report.c4</code></pre>
+<p>Upload that file as a CI artifact. Open it in its own LikeC4 workspace to compare the code with the model. Don’t substitute the report command for the required check: a valid report can show violations.</p>
+<h2>Resolve unexpected files</h2>
+<p>If you see <code>undeclared file</code>, move build outputs and generated reports outside the project. Adding a path to <code>.gitignore</code> won’t exclude it. For a file that belongs in the project, review it and declare it in the <a href="../reference/model.html#reviewed">model</a>.</p>
+<h2 id="repository">Check the Contortionist repository</h2>
+<p>For a working example of a structural check, open a clean copy of the <a href="https://github.com/cdaringe/contortionist">repository</a>. From its root, run <code>contortionist check .</code> before building. Expect coverage warnings for the reviewed files and a successful exit. The <a href="https://github.com/cdaringe/contortionist/blob/main/architecture.c4">repository model</a> lets the renderer read the report but forbids a direct call to the source analyzer.</p>

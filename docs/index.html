@@ -1,30 +1,38 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contortionist — Architecture-driven development</title>
-  <meta name="description" content="Start with your team’s C4 model. Contortionist generates connected modules from it and checks the implementation against the same model.">
-  <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="diagram.js"></script>
-</head>
-<body>
-<header>
-  <a class="brand" href="./"><img src="mark.svg" alt="" width="38" height="38">contortionist</a>
-  <nav aria-label="Main"><a href="what/">What</a><a href="how-it-works/">How it works</a><a href="examples.html">Examples</a><a href="guide.html">Guide</a></nav>
-</header>
-<main>
-  <section class="intro">
-    <h1>Design the system.<br>Delegate the code.</h1>
-    <div class="lead">
-      <p>Your team defines the architecture in C4. Contortionist generates the code that connects your modules and checks future changes against the same model.</p>
-      <a class="arrow primary" href="what/">What is Contortionist? <span aria-hidden="true">→</span></a>
-    </div>
+<h1>Contortionist documentation</h1>
+<p class="dek">Design the system. Delegate the code. Your team defines the architecture in C4. Contortionist generates connected modules from that model and checks the implementation as it evolves.</p>
+<div class="paths">
+  <section>
+    <h2>Tutorials</h2>
+    <p>Build a small program, break a connection and fix it.</p>
+    <a href="guide.html">Your first TypeScript project</a>
+    <a href="tutorials/rust.html">Your first Rust project</a>
   </section>
-  <section class="demo" id="checkout" aria-label="Interactive checkout example">
+  <section>
+    <h2>How-to guides</h2>
+    <p>Apply Contortionist to a task in your own project.</p>
+    <a href="how-to/install.html">Install the CLI</a>
+    <a href="how-to/ci.html">Check a pull request</a>
+    <a href="how-to/api-client.html">Require a Rust API client</a>
+    <a href="how-to/services.html">Model a service boundary</a>
+  </section>
+  <section>
+    <h2>Reference</h2>
+    <p>Look up a command, a model field or an example file.</p>
+    <a href="reference/cli.html">CLI commands and exit status</a>
+    <a href="reference/model.html">LikeC4 model syntax</a>
+    <a href="examples.html">Example models</a>
+  </section>
+  <section>
+    <h2 id="concepts">Explanation</h2>
+    <p>Understand the approach and what verification can prove.</p>
+    <a href="what/">What is Contortionist?</a>
+    <a href="how-it-works/">How it works</a>
+  </section>
+</div>
+<h2 id="checkout">Try it in your browser</h2>
+<p>Run checkout, switch on <strong>Bypass Cart</strong>, then run it again. Both versions charge $41. Only one follows the architecture.</p>
+  <section class="demo" aria-label="Interactive checkout example">
     <div class="toolbar">
-      <h2><span>01</span> How checkout gets the price</h2>
       <label class="view-picker">View
         <select id="mode" aria-label="Diagram view" disabled>
           <option value="desired">Model</option>
@@ -52,8 +60,4 @@
       <output id="status" aria-live="polite"></output>
     </div>
   </section>
-  <p class="note">Run checkout, then select <strong>Bypass Cart</strong> and run it again. Both paths charge $41 today, but the shortcut would miss a discount applied by Cart. <a href="how-it-works/">See how the check works →</a></p>
-</main>
-<footer><a href="https://github.com/cdaringe/contortionist">Contortionist on GitHub</a><a href="what/">Architecture-driven development <span aria-hidden="true">→</span></a></footer>
-</body>
-</html>
+  <p>What if Cart offers a discount? <a href="guide.html#discount-test">Test the change in TypeScript.</a></p>

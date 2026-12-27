@@ -1,0 +1,27 @@
+<h1>Require a Rust API client</h1>
+<p class="dek">Require a dependency on your internal client and flag direct HTTP calls from other Rust modules. Keep the client responsible for authentication, retries and timeouts.</p>
+<h2>Declare the client and its callers</h2>
+<p>Start with your reviewed Rust files in <code>architecture.c4</code>. Declare <code>element rust</code> and <code>relationship calls</code> in the specification. Give each file a component ID and list its functions. Use <code>path</code> if the file isn’t at the project root.</p>
+<p>Set <code>allows 'network'</code> on the client only. Add a <code>calls</code> relationship from each caller to the client. For instance:</p>
+<pre><code>orders -[calls]-&gt; api_client</code></pre>
+<p>Set each <code>reviewed</code> value to the SHA-256 digest of the approved file. For example, use the first column of <code>shasum -a 256 orders.rs</code> for Orders. Compare your entries with the <a href="../examples/api-client/architecture.c4.example" download="architecture.c4">complete policy</a>. Its digests match the <a href="../examples.html#api-client">sample files</a>, not your project.</p>
+<h2>Route requests through the client</h2>
+<p>Use a direct crate path to call the client from the order module. In the sample, <code>orders.rs</code> contains:</p>
+<pre><code id="approved-orders">pub fn status(id: u32) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+    crate::api_client::fetch_status(id)
+}
+</code></pre>
+<p>Run the structural check from the directory containing the model:</p>
+<pre><code>contortionist check .</code></pre>
+<p>Require a successful exit. Expect <code>INCONCLUSIVE</code> warnings for reviewed source. The checker reads the files; it doesn’t send a request.</p>
+<h2>Diagnose a policy violation</h2>
+<p>A caller that bypasses the client might look like this:</p>
+<pre><code id="direct-orders">pub fn status(id: u32) -&gt; Result&lt;String, Box&lt;dyn std::error::Error&gt;&gt; {
+    let url = format!("https://orders.example/orders/{id}/status");
+    Ok(reqwest::blocking::get(url)?.text()?)
+}
+</code></pre>
+<pre><code>orders.rs:3: undeclared capability network
+missing dependency orders -&gt; api_client</code></pre>
+<p>Move the HTTP request into the client and restore the client call. Keeping both calls fixes only the missing dependency. If a file differs from its approved bytes, review the change before updating its digest.</p>
+<p class="note">The checker recognizes direct <code>reqwest</code> paths and imports, not every way to reach the network. Use <a href="ci.html">a structural check in CI</a> alongside review and integration tests. Strict verification remains incomplete for handwritten source.</p>

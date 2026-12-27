@@ -1,0 +1,49 @@
+<h1>LikeC4 model syntax</h1>
+<p class="dek">Contortionist accepts a subset of LikeC4 in one local file named <code>architecture.c4</code>. A project has one specification and one flat, nonempty model.</p>
+<h2>File structure</h2>
+<p>The specification declares the element and relationship kinds used in the model. The model defines components, metadata and relationships. Views control diagram presentation only. Imports, nested components, extensions and deployments are unsupported.</p>
+<pre><code>specification {
+  element rust
+  relationship calls
+}
+model {
+  invoice = rust 'Invoice' { metadata { operation 'total' } }
+  tax = rust 'Tax' { metadata { operation 'amount' } }
+  invoice -[calls]-&gt; tax
+}
+views { view overview { include * } }</code></pre>
+<h2 id="kinds">Component kinds</h2>
+<table>
+  <thead><tr><th scope="col">Kind</th><th scope="col">Default file</th><th scope="col">Generated module</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">typescript</th><td>ID.ts</td><td>Exported function. Named operations use direct <code>.ts</code> imports.</td></tr>
+    <tr><th scope="row">rust</th><td>ID.rs</td><td>Public function. Sibling modules at the crate root.</td></tr>
+    <tr><th scope="row">java</th><td>ID.java</td><td>Class with a static method.</td></tr>
+    <tr><th scope="row">bend</th><td>ID.bend</td><td>Bend 2 function.</td></tr>
+    <tr><th scope="row">asset</th><td>ID.asset</td><td>Reviewed bytes only. No code generation or source analysis.</td></tr>
+  </tbody>
+</table>
+<p>Component IDs are unique across the project. IDs, operation names and system names begin with an ASCII letter followed by ASCII letters, digits or underscores. Target-language keywords may not compile.</p>
+<h2 id="relationships">Relationships</h2>
+<dl>
+  <dt><code>a -[calls]-&gt; b</code></dt><dd>Required direct dependency. Both components must be source modules in the same language and system. Generated modules may only call other generated modules. Generated call cycles are rejected.</dd>
+  <dt><code>a -[remote]-&gt; b</code></dt><dd>Declared service communication, including across systems or languages. Does not generate transport code or grant network permission. Always a coverage gap.</dd>
+</dl>
+<p>Relationships are directed. Duplicate edges of the same kind, self-links and undeclared local calls are forbidden.</p>
+<h2 id="generated">Module metadata</h2>
+<dl>
+  <dt><code>system 'Store'</code></dt><dd>System ownership. Either every source module declares a system or all belong to one implicit system.</dd>
+  <dt><code>operation 'total'</code></dt><dd>Name of the generated function. Default: <code>run</code>. Not available on reviewed files. Each generated function takes one integer and returns one integer. Multiple dependencies compose in component ID order.</dd>
+  <dt><code>body 'arithmetic'</code></dt><dd>Allows changes to the single generated calculation. Without this field, the entire generated module is fixed.</dd>
+</dl>
+<h2 id="arithmetic">Arithmetic expressions</h2>
+<p>The expression may contain <code>x</code>, decimal literals from 0 through 2147483647 without leading zeros, exact generated calls, and fully parenthesized binary <code>+</code>, <code>-</code> or <code>*</code>. Bend operations also require <code>: U32</code>.</p>
+<p>All direct calls must appear at least once. Repetition and reordering are allowed. No space is permitted between a callee and <code>(</code>. Only spaces are allowed as whitespace. The limits are 64 nesting levels and 64 direct dependencies. The surrounding source must match exactly.</p>
+<h2 id="reviewed">Reviewed files</h2>
+<dl>
+  <dt><code>reviewed</code></dt><dd>SHA-256 digest of the approved file, as 64 lowercase hexadecimal characters. Required for assets, custom paths and capabilities. A reviewed file is never generated and always leaves a coverage gap.</dd>
+  <dt><code>path</code></dt><dd>Relative file path. Paths are unique ignoring case. Empty segments, <code>.</code>, <code>..</code>, <code>.git</code>, backslashes, colons and the root model path are invalid.</dd>
+  <dt><code>functions</code></dt><dd>Space-separated set of named functions and methods in a reviewed Rust file. Names must be unique within each file.</dd>
+  <dt><code>allows</code></dt><dd>Space-separated capabilities: <code>console</code>, <code>filesystem</code>, <code>network</code>, <code>process</code>. A dependency does not confer capabilities.</dd>
+</dl>
+<p>Rust analysis recognizes direct crate paths and selected imports and effects. Other languages use line patterns. These checks do not resolve every alias, macro or runtime effect. See <a href="../how-it-works/#limits">verification limits</a>.</p>

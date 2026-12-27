@@ -1,0 +1,34 @@
+<h1>Your first Rust project</h1>
+<p class="dek">Generate three Rust modules from a LikeC4 model. You’ll add a shipping fee, introduce a forbidden call and use the diagnostic to repair it.</p>
+<p>You’ll need the <a href="../how-to/install.html">installed CLI</a> and a text editor. We’ll verify source files, so you don’t need to create a Rust crate.</p>
+
+<h2>1. Start with the model</h2>
+<p>Make an empty directory and open a terminal there. Save the <a href="../examples/intra-rust.c4.example" download="architecture.c4">Rust checkout model</a> in that directory as <code>architecture.c4</code>. Find these lines:</p>
+<pre><code>checkout -[calls]-&gt; cart
+cart -[calls]-&gt; pricing</code></pre>
+<p>Checkout must get its subtotal from Cart. Only Cart calls Pricing.</p>
+
+<h2>2. Generate the source files</h2>
+<pre><code>contortionist generate .</code></pre>
+<p>Look for <code>checkout.rs</code>, <code>cart.rs</code> and <code>pricing.rs</code> next to the model. Open <code>checkout.rs</code>:</p>
+<pre><code id="generated-rust">pub fn total(x: u32) -&gt; u32 {
+    crate::cart::subtotal(x)
+}
+</code></pre>
+<p>Notice how the first relationship became a call to <code>crate::cart::subtotal</code>. Here <code>x</code> is the item count.</p>
+
+<h2>3. Add pricing and shipping</h2>
+<p>In <code>pricing.rs</code>, change the line containing just <code>x</code> to <code>(x * 12)</code> for $12 per item. Leave <code>cart.rs</code> untouched. In <code>checkout.rs</code>, add $5 for shipping:</p>
+<pre><code id="rust-checkout">pub fn total(x: u32) -&gt; u32 {
+    (crate::cart::subtotal(x) + 5)
+}
+</code></pre>
+<p>Keep all other text, including indentation and the last newline, unchanged. Save both files and run:</p>
+<pre><code>contortionist verify .</code></pre>
+<p>You should see <code>verify: 3 files, 2 observed dependencies</code>.</p>
+
+<h2>4. Break the connection and repair it</h2>
+<p>Change <code>crate::cart::subtotal(x)</code> to <code>crate::pricing::cost(x)</code> in Checkout. Run <code>contortionist verify .</code> again. This time, look for:</p>
+<pre><code>checkout.rs:2: forbidden dependency checkout -&gt; pricing</code></pre>
+<p>Open line 2 of <code>checkout.rs</code> and put <code>crate::cart::subtotal(x)</code> back. Run verification once more. You should see two dependencies and no errors.</p>
+<p>You’ve used an architectural rule to catch a shortcut. To apply a similar rule in existing Rust code, see <a href="../how-to/api-client.html">Require a Rust API client</a>.</p>

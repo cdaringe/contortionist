@@ -87,7 +87,7 @@ model {
   guide = asset 'Usage guide' {
     metadata {
       path 'README.md'
-      reviewed '96f1b4b26a80a9b5293eabad6ce890799d2cdd713b6e4afaecf0093d721ccd1f'
+      reviewed 'a08e0a4f0a624650285eddf36915a8b7dd9b03cd89be54e44e5430291f28d69a'
     }
   }
   intraRust = asset 'Intra-system Rust example' {
@@ -148,43 +148,85 @@ model {
       path 'tests/docsite.rs'
       functions 'snippet run documented_cli guide_walkthrough rust_checkout rust_api_client'
       allows 'filesystem process'
-      reviewed '32310a248ec5616e70ab06dbebb53890659451a5dbb1046e0f5715056bf969c6'
+      reviewed '96398c1b260e062fea92ddc78a41da60e2e7f4ddc77a877923cd81c6cf0b7945'
     }
   }
   homepage = asset 'Homepage' {
     metadata {
       path 'docs/index.html'
-      reviewed '07fce5729c094eb5c89a9d8a8c1234201f6264bbb2fea10ea49f0dd46f003e41'
+      reviewed '540fb19ee16adc1d3f86eb4f065c33544063ad6729bd54d589972c19021d4e9d'
     }
   }
   overview = asset 'What is Contortionist?' {
     metadata {
       path 'docs/what/index.html'
-      reviewed '366e316e7c4c01ed82f7e32e6b4055a50d91561997158f1735f1dfb88aef03d2'
+      reviewed 'f07f089729da596b1d88b4c51c76e4b2a13d260b958834d658427edc84315cb2'
     }
   }
   howItWorks = asset 'How it works' {
     metadata {
       path 'docs/how-it-works/index.html'
-      reviewed 'eb91a02dc62df37f60719ab273b7a6d135a828e31d41fa80fece73303ac2c23b'
+      reviewed 'c5db957b455a15044084f4313974e32494e29e922c59d95d031de1c161221e27'
     }
   }
   walkthrough = asset 'Checkout walkthrough' {
     metadata {
       path 'docs/guide.html'
-      reviewed '9922c4f6636a72f7ba5eb1cf5b71213b3d16208606eeaf1dd4465ec2a1c5b0c5'
+      reviewed 'a22803613ed360db02f25b9998c88da95bc2725d1f450169d4ddda50ef964f35'
     }
   }
-  examples = asset 'Examples' {
+  rustLesson = asset 'Rust tutorial' {
+    metadata {
+      path 'docs/tutorials/rust.html'
+      reviewed '9868bc12a0fb0e63412c00da40c766721023bd39ba7577fc27db915bb1977a25'
+    }
+  }
+  installGuide = asset 'Install the CLI' {
+    metadata {
+      path 'docs/how-to/install.html'
+      reviewed 'afc2105a278653ad5a9abada9827fd46eb52f5ab6359e323420490260f339480'
+    }
+  }
+  ciGuide = asset 'Check a pull request' {
+    metadata {
+      path 'docs/how-to/ci.html'
+      reviewed '5db08ce7f686b9fdbe8fe54922c4880e41c05b31e157e07da44823cabb3cd9d9'
+    }
+  }
+  clientGuide = asset 'Require a Rust API client' {
+    metadata {
+      path 'docs/how-to/api-client.html'
+      reviewed 'a555a3122029aef59bc8bb06520ab7da35f4e043ab0f692b777e15d610106e9e'
+    }
+  }
+  serviceGuide = asset 'Model a service boundary' {
+    metadata {
+      path 'docs/how-to/services.html'
+      reviewed '38fa3f1a27c9bd290a5ae02901112c9165548a2d686435e8858817467d4c5518'
+    }
+  }
+  cliReference = asset 'CLI reference' {
+    metadata {
+      path 'docs/reference/cli.html'
+      reviewed 'c27d4e008f690c74e0ab67a94927f8c7bccc948cf9a176088bd110390819e886'
+    }
+  }
+  modelReference = asset 'Model reference' {
+    metadata {
+      path 'docs/reference/model.html'
+      reviewed '643d3a10e710a9f5a36667d0065110682ef876eb05b4e1d735b28dd6c37e5999'
+    }
+  }
+  examples = asset 'Example models' {
     metadata {
       path 'docs/examples.html'
-      reviewed '3a6f490995ec9f648e56158bb04f9338285183b60e2333fa99c7018a28ce2e52'
+      reviewed '98516bfd267daed55c8563de3b67972a9f897055aced4e2220b0ca3c347c6942'
     }
   }
   stylesheet = asset 'Site styles' {
     metadata {
       path 'docs/style.css'
-      reviewed '47087c7b893ffab6ed958d9e88f3ccb28d56fa0b7c4ca3762023947f180b7896'
+      reviewed '8b4273831bada7825b00b0382494649d69c4e500c1afce97c5b8e8cc5dfc27fd'
     }
   }
   mark = asset 'Logo' {
@@ -220,7 +262,19 @@ model {
   siteBuild = asset 'Docs build script (opaque)' {
     metadata {
       path 'site/build.mts'
-      reviewed '776a9f404127d80e15011c061dc6a346e8b5db102a07ccbe04e191f8cc87b5d3'
+      reviewed '9f334a15e356d10333443b8de6adf4a9ad9d6cfe73fd5464cb8eb6dfcc4eeca2'
+    }
+  }
+  docsLayout = asset 'Documentation builder (opaque)' {
+    metadata {
+      path 'site/docs.mts'
+      reviewed 'ad721ff3dccedf72cca3f950529df361819cbe96227e6d97bfe674314e5981b3'
+    }
+  }
+  docsSearch = typescript 'Local docs search' {
+    metadata {
+      path 'site/search.ts'
+      reviewed '43b1fee5ee5cb24d3d7b9b01bc51646779890cafe3923edc08d974c4f0a53fe7'
     }
   }
   likec4Client = asset 'LikeC4 React adapter (opaque)' {

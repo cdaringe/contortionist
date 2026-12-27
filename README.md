@@ -4,7 +4,7 @@ One local `architecture.c4` drives generation, source checks, and LikeC4 views. 
 
 ## [Interactive docs](https://cdaringe.github.io/contortionist/)
 
-[Try checkout](https://cdaringe.github.io/contortionist/#checkout) · [How it works](https://cdaringe.github.io/contortionist/how-it-works/) · [Examples](https://cdaringe.github.io/contortionist/examples.html) · [Guide](https://cdaringe.github.io/contortionist/guide.html)
+[Browser demo](https://cdaringe.github.io/contortionist/#checkout) · [Tutorials](https://cdaringe.github.io/contortionist/guide.html) · [How-to guides](https://cdaringe.github.io/contortionist/how-to/ci.html) · [Reference](https://cdaringe.github.io/contortionist/reference/cli.html) · [Explanation](https://cdaringe.github.io/contortionist/what/)
 
 ## Install the CLI
 
@@ -56,7 +56,7 @@ Copy [orders.rs](examples/api-client/orders.rs), [api_client.rs](examples/api-cl
 
 The model requires `orders -[calls]-> api_client`. Only `api_client` declares `allows 'network'`. Calling `crate::api_client::fetch_status(id)` is allowed. Calling `reqwest::blocking::get` directly from `orders.rs` produces `undeclared capability network`, even if you keep the client call. Removing the client call also produces `missing dependency orders -> api_client`.
 
-[Try both versions](https://cdaringe.github.io/contortionist/examples.html#api-client). The files are handwritten: `check` also compares their reviewed digests, and `verify` remains inconclusive. These source checks do not sandbox the running application.
+[Compare both versions](https://cdaringe.github.io/contortionist/how-to/api-client.html). The files are handwritten: `check` also compares their reviewed digests, and `verify` remains inconclusive. These source checks do not sandbox the running application.
 
 ## Run on this repository
 
@@ -103,7 +103,7 @@ Declare `relationship remote` and `a -[remote]-> b` for service links. Plain `ge
 
 ## Allow handwritten logic without a file hash
 
-`body 'arithmetic'` on `checkout` lets you change its return expression to `(crate::cart::subtotal(x) + 5)`. Both `verify` and a repeat `generate` accept it; neither overwrites the edit. In the [TypeScript walkthrough](https://cdaringe.github.io/contortionist/guide.html), the equivalent expression is `(Cart.subtotal(x) + 5)`. An import without that call is insufficient. See the [Rust walkthrough](https://cdaringe.github.io/contortionist/guide.html#rust) for a complete example including pricing.
+`body 'arithmetic'` on `checkout` lets you change its return expression to `(crate::cart::subtotal(x) + 5)`. Both `verify` and a repeat `generate` accept it; neither overwrites the edit. In the [TypeScript walkthrough](https://cdaringe.github.io/contortionist/guide.html), the equivalent expression is `(Cart.subtotal(x) + 5)`. An import without that call is insufficient. See the [Rust walkthrough](https://cdaringe.github.io/contortionist/tutorials/rust.html) for a complete example including pricing.
 
 The entire surrounding module must still match. The one-line expression allows `x`, decimal literals from 0 to 2147483647 (no leading zeros), calls to the exact generated names, and fully parenthesized `+`, `-`, `*` operations. Each Bend operation requires `: U32`. Use spaces, not tabs; call names must touch `(`. All declared direct calls are required at least once; their order and multiplicity are free. Nesting is limited to 64. Unknown names, extra statements, comments and trailing tokens fail. This checks syntax and authority, **not** the intended formula, compiler acceptance, overflow behavior or cross-language numeric equivalence. It assumes trusted module resolution, numeric inputs and the standard runtime.
 
@@ -128,5 +128,7 @@ node site/build.mts "$site"
 ```
 
 Serve the **generated directory** (`$site`), not `docs/`. The [GitHub Pages workflow](.github/workflows/pages.yml) publishes that directory on pushes to `main` when the Pages source is GitHub Actions.
+
+The docs follow [Diátaxis](https://diataxis.fr/). Each article serves one purpose: a guided exercise, a practical task, a factual lookup or a conceptual explanation. Write an HTML fragment with an `h1`, a `p` with class `dek`, and `h2` sections. Register it in [the book catalog](site/docs.mts). The build generates navigation, section links and a local search index, then checks internal links and fragments. Keep existing URLs and fragment IDs when moving material.
 
 The build installs locked dependencies in a temporary workspace. It runs `contortionist verify` and `contortionist view` on both versions of [the walkthrough](docs/guide.html), validates the reports, and generates native React views using `likec4 gen react`. LikeC4 draws the source graph. The browser records calls and returns separately to highlight the active modules on that graph. [The walkthrough test](tests/docsite.rs) checks that the guide matches the demo and that the CLI rejects the shortcut.
