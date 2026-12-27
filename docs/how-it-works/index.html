@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Contortionist</title>
-  <meta name="description" content="See how an arrow in an architecture diagram becomes a function call, and how Contortionist can tell when the code takes a shortcut.">
+  <meta name="description" content="See how a customer requirement leads to an architecture model, how Contortionist generates code from it, and what happens when the code changes.">
   <link rel="icon" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,23 +15,22 @@
 </header>
 <main class="article">
   <h1>How it works</h1>
-  <p class="dek">A diagram drawn from your code can show you which parts of a program talk to each other. What it can’t tell you is whether they <em>should</em>.</p>
-  <p>With Contortionist, your team agrees on those connections first. You write them down once, and Contortionist uses them to generate code and check future changes.</p>
+  <p class="dek">A product requirement describes what should happen for the customer. An architecture model describes how the parts of your software work together to make it happen.</p>
 
-  <h2>What does an arrow mean?</h2>
-  <p>Imagine sketching an online store on a whiteboard. You draw three boxes and two arrows:</p>
+  <h2>Model how your software works</h2>
+  <p>Suppose a shopper applies a discount in their cart. They expect to see that same discount at checkout.</p>
+  <p>You could calculate the discount twice, once for each screen. But then every new promotion would have to work exactly the same way in both places. Instead, you give Cart sole responsibility for discounts. Checkout just asks Cart for the subtotal.</p>
   <figure class="call-path">
     <div aria-hidden="true"><span>Checkout</span> → <span>Cart</span> → <span>Pricing</span></div>
-    <figcaption>Checkout asks Cart for the subtotal. Cart asks Pricing for the item prices.</figcaption>
+    <figcaption>Cart gets the list prices from Pricing, applies the discount and returns the subtotal to Checkout.</figcaption>
   </figure>
-  <p>There’s a reason Cart sits in the middle. It knows which discounts the shopper earned. If Checkout went straight to Pricing, it would see the list prices and miss those discounts.</p>
-  <p>In Contortionist, the boxes and arrows live in an <strong>architecture model</strong>: a text file called <code>architecture.c4</code> that you keep alongside your source code. Here’s how the two arrows look in that file:</p>
+  <p>In Contortionist, you capture that division of work in <code>architecture.c4</code>, a text file you keep alongside your code. Two lines of the model describe which modules must call each other:</p>
   <pre><code id="calls">Checkout -[calls]-&gt; Cart
 Cart -[calls]-&gt; Pricing</code></pre>
-  <p>Each arrow means “must call.” The absence of an arrow matters too: only Cart may call Pricing here.</p>
+  <p>Only Cart can call Pricing here. That keeps Checkout from going straight to the list prices and missing the discount.</p>
 
-  <h2 id="business-logic">From an arrow to a function call</h2>
-  <p>The model also names the function each module provides. If Cart offers a function called <code>subtotal</code>, Contortionist turns the first arrow into this line in Checkout’s TypeScript file:</p>
+  <h2 id="business-logic">From model to code</h2>
+  <p>Contortionist uses the model to generate the modules and the calls between them. For example, if you name Cart’s function <code>subtotal</code>, the generated TypeScript in Checkout includes this line:</p>
   <pre><code>return Cart.subtotal(x);</code></pre>
   <p>Here, <code>x</code> is the number of items. The model tells Checkout where to get the subtotal but leaves the shipping fee up to you. If you’ve allowed arithmetic edits in the model, you can add $5 for shipping directly in the generated file:</p>
   <pre><code>return (Cart.subtotal(x) + 5);</code></pre>
@@ -42,7 +41,7 @@ Cart -[calls]-&gt; Pricing</code></pre>
   <p id="diff">If a change sends Checkout straight to Pricing, <a href="../guide.html#diff">the comparison diagram</a> highlights both sides of the change: the missing call to Cart in orange and the new, forbidden call to Pricing in red.</p>
 
   <h2 id="limits">Two questions worth asking in review</h2>
-  <p><strong>Does Checkout still call Cart?</strong> Contortionist can answer that by reading the code, even before the store offers its first discount.</p>
+  <p><strong>Does Checkout still call Cart?</strong> Contortionist can answer that by comparing the source code with the architecture model.</p>
   <p><strong>Does the customer get the discount?</strong> That takes a test. The call can be there even if the running app takes a different path or ignores Cart’s answer.</p>
   <a class="arrow primary" href="../#checkout">Compare both paths <span aria-hidden="true">→</span></a>
 </main>

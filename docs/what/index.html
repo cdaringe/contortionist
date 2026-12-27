@@ -20,7 +20,7 @@
   <h2>Your first pull request can be the architecture</h2>
   <p>Suppose you’re starting an online store. You know what a shopper should be able to do: add items to a cart, apply a discount and pay. Before handing that work to a teammate or a coding agent, you have a few decisions to make.</p>
   <blockquote>Should the cart calculate discounts, or should checkout? If we change how pricing works, how much of the store will we have to change with it?</blockquote>
-  <p>You might sketch the answers on a whiteboard. With Contortionist, you capture those same boxes and arrows in a short text file called an <strong>architecture model</strong>. Your team can review a diagram of the proposed system while changing your mind still costs just a few lines of text.</p>
+  <p>You might sketch the answers on a whiteboard. With Contortionist, you describe the parts of the system and how they work together in a short text file called an <strong>architecture model</strong>. Your team can review a diagram of the proposed system while changing your mind still costs just a few lines of text.</p>
 
   <h2>What you hand off</h2>
   <p>Say your team decides that Cart looks up prices and applies discounts. Checkout asks Cart for the subtotal and adds shipping.</p>
@@ -31,7 +31,7 @@
   <p>Now a second storefront needs the same prices. You’re considering moving Pricing out of the first store and into a service both stores can use.</p>
   <p>You can <a href="../examples.html#remote">model that move</a> before building the service. The diagram shows which calls would cross a network and which parts of the store could stay as they are. Cart would need a new way to get prices. Checkout could keep asking Cart for the subtotal.</p>
   <p>That’s the benefit of keeping the architecture separate from the implementation. You can agree on the next version of the system while the current one is still running.</p>
-  <a class="arrow primary" href="../how-it-works/">See how an arrow becomes code <span aria-hidden="true">→</span></a>
+  <a class="arrow primary" href="../how-it-works/">See how the model becomes code <span aria-hidden="true">→</span></a>
 </main>
 <footer><span>Contortionist</span><a href="../examples.html">Explore examples →</a></footer>
 </body>
